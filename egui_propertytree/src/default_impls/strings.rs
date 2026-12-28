@@ -1,0 +1,74 @@
+
+use std::borrow::Cow;
+
+use crate::PropertyTree;
+
+
+impl PropertyTree for str {
+    fn type_name() -> Cow<'static, str> {
+        Cow::Borrowed("str")
+    }
+
+    fn accessory_text(&self) -> Cow<'static, str> {
+        Cow::Owned(if self.len() > 10 {
+            format!("{:?} {{{}}}", format!("{}...", &self[0..7]), self.len())
+        } else {
+            format!("{:?} {{{}}}", self, self.len())
+        })
+    }
+
+    fn is_expandable(&self) -> bool {
+        true
+    }
+
+    fn expanded_ui(&self, ui: &mut egui::Ui) {
+        // todo: use better display for strings
+        ui.label(self);
+    }
+}
+
+impl PropertyTree for &str {
+    fn type_name() -> Cow<'static, str> {
+        Cow::Borrowed("&str")
+    }
+
+    fn accessory_text(&self) -> Cow<'static, str> {
+        Cow::Owned(if self.len() > 10 {
+            format!("{:?} {{{}}}", format!("{}...", &self[0..7]), self.len())
+        } else {
+            format!("{:?} {{{}}}", self, self.len())
+        })
+    }
+
+    fn is_expandable(&self) -> bool {
+        true
+    }
+
+    fn expanded_ui(&self, ui: &mut egui::Ui) {
+        // todo: use better display for strings
+        ui.label(*self);
+    }
+}
+
+impl PropertyTree for String {
+    fn type_name() -> Cow<'static, str> {
+        Cow::Borrowed("String")
+    }
+
+    fn accessory_text(&self) -> Cow<'static, str> {
+        Cow::Owned(if self.len() > 10 {
+            format!("{:?} {{{}}}", format!("{}...", &self[0..7]), self.len())
+        } else {
+            format!("{:?} {{{}}}", self, self.len())
+        })
+    }
+
+    fn is_expandable(&self) -> bool {
+        true
+    }
+
+    fn expanded_ui(&self, ui: &mut egui::Ui) {
+        // todo: use better display for strings
+        ui.label(self);
+    }
+}
