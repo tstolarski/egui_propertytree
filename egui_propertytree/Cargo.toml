@@ -1,0 +1,9 @@
+[package]
+name = "egui_propertytree"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+egui_propertytree_derive = { path = "../egui_propertytree_derive" }
+
+egui = "0.36.2"

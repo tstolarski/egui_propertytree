@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "egui_propertytree",
+    "egui_propertytree_derive",
+]
+resolver = "3"
