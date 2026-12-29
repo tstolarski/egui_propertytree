@@ -1,0 +1,132 @@
+name: Test and build binaries
+
+on:
+  push:
+  pull_request:
+    types: [ opened, edited ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.target.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+    name: "Testing on ${{ matrix.target.os }}"
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+      
+    - name: Set up Rust
+      uses: actions-rust-lang/setup-rust-toolchain@v2
+      with:
+        components: clippy, rustfmt
+        target: ${{ matrix.target.target }}
+
+    - name: Run tests
+      shell: bash
+      run: |
+        cargo test
+    
+  lint:
+    runs-on: ${{ matrix.target.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+    name: "Linting on ${{ matrix.target.os }}"
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+      
+    - name: Set up Rust
+      uses: actions-rust-lang/setup-rust-toolchain@v2
+      with:
+        components: clippy, rustfmt
+        target: ${{ matrix.target.target }}
+
+    - name: Run tests
+      shell: bash
+      run: |
+        cargo clippy
+
+  build-demo-native:
+    runs-on: ${{ matrix.target.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+    name: "Building demo app for ${{ matrix.target.target }} on ${{ matrix.target.os }}"
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Set up Rust
+      uses: actions-rust-lang/setup-rust-toolchain@v2
+      with:
+        target: ${{ matrix.target.target }}
+
+    - name: Build binaries
+      shell: bash
+      run: |
+        cargo build --release --target ${{ matrix.target.target }}
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: distributions-${{ matrix.target.target }}
+        path: |
+          target/${{ matrix.target.target }}/release/propertytree_*
+          target/${{ matrix.target.target }}/release/egui_propertytree_*
+          target/${{ matrix.target.target }}/release/libegui_propertytree_*
+
+  build-demo-web:
+    runs-on: ubuntu-latest
+    name: "Building demo app for web"
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Set up Rust
+      uses: actions-rust-lang/setup-rust-toolchain@v2
+      with:
+        target: wasm32-unknown-unknown
+
+    - name: Install trunk
+      shell: bash
+      run: |
+        cargo install --locked trunk
+
+    - name: Build everything early
+      shell: bash
+      run: |
+        cargo build --release --target wasm32-unknown-unknown
+
+    - name: Build with trunk
+      shell: bash
+      run: |
+        pushd examples/propertytree_demo_app
+        trunk build --release
+        popd
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: distributions-web
+        path: |
+          examples/propertytree_demo_app/dist/*
