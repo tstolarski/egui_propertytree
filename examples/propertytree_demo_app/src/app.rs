@@ -16,7 +16,7 @@ impl eframe::App for PropertyTreeDemoApp {
         
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.add(
-                egui_propertytree::PropertyTreeWidget::new(
+                egui_propertytree::PropertyTree::new(
                     &crate::targets::ExampleStructure::default()
                 )
             );

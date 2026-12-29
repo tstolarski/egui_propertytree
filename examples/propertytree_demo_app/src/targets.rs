@@ -1,5 +1,5 @@
 
-#[derive(egui_propertytree::PropertyTree)]
+#[derive(egui_propertytree::PropertyDisplay)]
 pub struct ExampleStructure {
     pub public_field: f32,
     private_field: f32,

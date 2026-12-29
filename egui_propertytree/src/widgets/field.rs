@@ -1,13 +1,13 @@
-use crate::PropertyTree;
+use crate::PropertyDisplay;
 
 
-pub struct PropertyTreeField<'a, 'b, T: PropertyTree> {
+pub struct PropertyTreeField<'a, 'b, T: PropertyDisplay> {
     field: &'a T,
     name: &'b str,
     default_open: bool,
 }
 
-impl<'a, 'b, T: PropertyTree> PropertyTreeField<'a, 'b, T> {
+impl<'a, 'b, T: PropertyDisplay> PropertyTreeField<'a, 'b, T> {
     pub fn new(field: &'a T, name: &'b str, default_open: bool) -> Self {
         Self {
             field,
@@ -17,7 +17,7 @@ impl<'a, 'b, T: PropertyTree> PropertyTreeField<'a, 'b, T> {
     }
 }
 
-impl<'a, 'b, T: PropertyTree> egui::Widget for PropertyTreeField<'a, 'b, T> {
+impl<'a, 'b, T: PropertyDisplay> egui::Widget for PropertyTreeField<'a, 'b, T> {
     fn ui(self, ui: &mut egui::Ui) -> egui::Response {
         let id = ui.make_persistent_id(self.name);
 

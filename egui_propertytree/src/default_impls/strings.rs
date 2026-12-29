@@ -1,10 +1,10 @@
 
 use std::borrow::Cow;
 
-use crate::PropertyTree;
+use crate::PropertyDisplay;
 
 
-impl PropertyTree for str {
+impl PropertyDisplay for str {
     fn type_name() -> Cow<'static, str> {
         Cow::Borrowed("str")
     }
@@ -32,7 +32,7 @@ impl PropertyTree for str {
     }
 }
 
-impl PropertyTree for &str {
+impl PropertyDisplay for &str {
     fn type_name() -> Cow<'static, str> {
         Cow::Borrowed("&str")
     }
@@ -60,7 +60,7 @@ impl PropertyTree for &str {
     }
 }
 
-impl PropertyTree for String {
+impl PropertyDisplay for String {
     fn type_name() -> Cow<'static, str> {
         Cow::Borrowed("String")
     }

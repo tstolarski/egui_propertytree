@@ -5,7 +5,7 @@ use proc_macro2::TokenStream;
 use quote::{quote, quote_spanned};
 use syn::{Data, DeriveInput, Fields, GenericParam, Ident, Index, parse_macro_input, parse_quote, spanned::Spanned};
 
-#[proc_macro_derive(PropertyTree)]
+#[proc_macro_derive(PropertyDisplay)]
 pub fn derive_property_tree(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
 
@@ -15,7 +15,7 @@ pub fn derive_property_tree(input: proc_macro::TokenStream) -> proc_macro::Token
 
     for parameter in &mut generics.params {
         if let GenericParam::Type(type_parameter) = parameter {
-            type_parameter.bounds.push(parse_quote!(::egui_propertytree::PropertyTree));
+            type_parameter.bounds.push(parse_quote!(::egui_propertytree::PropertyDisplay));
         }
     }
 
@@ -37,7 +37,7 @@ pub fn derive_property_tree(input: proc_macro::TokenStream) -> proc_macro::Token
     let expanded_mut = struct_field_code(&name_string, &input.data, true);
 
     let implementation = quote! {
-        impl #impl_stmt ::egui_propertytree::PropertyTree for #name_ident #generics #where_stmt {
+        impl #impl_stmt ::egui_propertytree::PropertyDisplay for #name_ident #generics #where_stmt {
             fn type_name() -> ::std::borrow::Cow<'static, str> {
                 ::std::borrow::Cow::Borrowed(#name_string)
             }
@@ -79,7 +79,7 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                         if mutable {
                             let field = quote_spanned!(field.span() => &mut self.#name_ident);
                             quote! {
-                                ::egui_propertytree::PropertyTree::expanded_ui_mut(#field, ui);
+                                ::egui_propertytree::PropertyDisplay::expanded_ui_mut(#field, ui);
                             }
                         } else {
                             let field = quote_spanned!(field.span() => &self.#name_ident);
@@ -104,7 +104,7 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                         if mutable {
                             let field = quote_spanned!(field.span() => &mut self.#index);
                             quote! {
-                                ::egui_propertytree::PropertyTree::expanded_ui_mut(#field, ui);
+                                ::egui_propertytree::PropertyDisplay::expanded_ui_mut(#field, ui);
                             }
                         } else {
                             let field = quote_spanned!(field.span() => &self.#index);
@@ -144,7 +144,7 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
 
                             if mutable {
                                 quote! {
-                                    ::egui_propertytree::PropertyTree::expanded_ui_mut(#field, ui);
+                                    ::egui_propertytree::PropertyDisplay::expanded_ui_mut(#field, ui);
                                 }
                             } else {
                                 quote!{
@@ -180,7 +180,7 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
 
                             if mutable {
                                 quote! {
-                                    ::egui_propertytree::PropertyTree::expanded_ui_mut(#field, ui);
+                                    ::egui_propertytree::PropertyDisplay::expanded_ui_mut(#field, ui);
                                 }
                             } else {
                                 quote!{

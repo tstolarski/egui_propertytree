@@ -1,16 +1,16 @@
 
 use std::borrow::Cow;
 
-pub use egui_propertytree_derive::PropertyTree;
+pub use egui_propertytree_derive::PropertyDisplay;
 
 
 mod default_impls;
 pub mod widgets;
 
-pub use widgets::PropertyTreeWidget;
+pub use widgets::PropertyTree;
 
 
-pub trait PropertyTree {
+pub trait PropertyDisplay {
     fn type_name() -> Cow<'static, str>;
 
     /// Text that appears after the field name in the property line, e.g. the type name or literal.

@@ -1,10 +1,10 @@
 
 use std::borrow::Cow;
 
-use crate::PropertyTree;
+use crate::PropertyDisplay;
 
 
-impl<T: PropertyTree> PropertyTree for [T] {
+impl<T: PropertyDisplay> PropertyDisplay for [T] {
     fn type_name() -> Cow<'static, str> {
         Cow::Owned(format!("[{}]", T::type_name()))
     }
@@ -42,7 +42,7 @@ impl<T: PropertyTree> PropertyTree for [T] {
     }
 }
 
-impl<T: PropertyTree, const N: usize> PropertyTree for [T; N] {
+impl<T: PropertyDisplay, const N: usize> PropertyDisplay for [T; N] {
     fn type_name() -> Cow<'static, str> {
         Cow::Owned(format!("[{}; {}]", T::type_name(), N))
     }
@@ -80,7 +80,7 @@ impl<T: PropertyTree, const N: usize> PropertyTree for [T; N] {
     }
 }
 
-impl<T: PropertyTree> PropertyTree for &[T] {
+impl<T: PropertyDisplay> PropertyDisplay for &[T] {
     fn type_name() -> Cow<'static, str> {
         Cow::Owned(format!("&[{}]", T::type_name()))
     }
@@ -118,7 +118,7 @@ impl<T: PropertyTree> PropertyTree for &[T] {
     }
 }
 
-impl<T: PropertyTree> PropertyTree for &mut [T] {
+impl<T: PropertyDisplay> PropertyDisplay for &mut [T] {
     fn type_name() -> Cow<'static, str> {
         Cow::Owned(format!("&[{}]", T::type_name()))
     }
@@ -156,7 +156,7 @@ impl<T: PropertyTree> PropertyTree for &mut [T] {
     }
 }
 
-impl<T: PropertyTree> PropertyTree for Vec<T> {
+impl<T: PropertyDisplay> PropertyDisplay for Vec<T> {
     fn type_name() -> Cow<'static, str> {
         Cow::Owned(format!("Vec<{}>", T::type_name()))
     }

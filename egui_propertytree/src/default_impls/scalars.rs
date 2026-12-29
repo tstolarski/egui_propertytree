@@ -1,13 +1,13 @@
 
 use std::borrow::Cow;
 
-use crate::PropertyTree;
+use crate::PropertyDisplay;
 
 
 macro_rules! impl_propertytree_integer {
     ($($typename:ty),+) => {
         $(
-        impl PropertyTree for $typename {
+        impl PropertyDisplay for $typename {
             fn type_name() -> Cow<'static, str> {
                 Cow::Borrowed(&stringify!($typename))
             }
@@ -38,7 +38,7 @@ impl_propertytree_integer!(i8, i16, i32, i64, i128, isize);
 macro_rules! impl_propertytree_float {
     ($($typename:ty),+) => {
         $(
-        impl PropertyTree for $typename {
+        impl PropertyDisplay for $typename {
             fn type_name() -> Cow<'static, str> {
                 Cow::Borrowed(&stringify!($typename))
             }
