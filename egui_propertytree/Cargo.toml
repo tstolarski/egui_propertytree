@@ -16,5 +16,19 @@ serde = { version = "1", optional = true }
 serde_json = { version = "1", optional = true }
 
 [features]
+default = ["default_impls"]
+
 serde = ["dep:serde"]
 serde_json = ["serde", "dep:serde_json"]
+
+default_impls_iterables = []
+default_impls_monads = []
+default_impls_scalars = []
+default_impls_strings = []
+
+default_impls = [
+    "default_impls_iterables",
+    "default_impls_monads",
+    "default_impls_scalars",
+    "default_impls_strings",
+]
