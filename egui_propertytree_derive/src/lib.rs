@@ -33,6 +33,8 @@ pub fn derive_property_tree(input: proc_macro::TokenStream) -> proc_macro::Token
         _ => false,
     };
 
+    let accessory = accessory_text_code(&name_string, &input.data);
+
     let expanded = struct_field_code(&name_string, &input.data, false);
     let expanded_mut = struct_field_code(&name_string, &input.data, true);
 
@@ -43,7 +45,7 @@ pub fn derive_property_tree(input: proc_macro::TokenStream) -> proc_macro::Token
             }
 
             fn accessory_text(&self) -> ::std::borrow::Cow<'static, str> {
-                ::std::borrow::Cow::Borrowed(#name_string)
+                #accessory
             }
 
             fn is_expandable(&self) -> bool {
@@ -65,6 +67,52 @@ pub fn derive_property_tree(input: proc_macro::TokenStream) -> proc_macro::Token
     };
 
     proc_macro::TokenStream::from(implementation)
+}
+
+fn accessory_text_code(name: &str, data: &Data) -> TokenStream {
+    match data {
+        Data::Enum(data) => {
+            let branches: TokenStream = data.variants.iter().map(|variant| {
+                let variant_ident = &variant.ident;
+                
+                let variant_subname = format!("{}::{}", name, variant_ident);
+
+                match &variant.fields {
+                    Fields::Named(_fields) => {
+                        quote! {
+                            Self::#variant_ident { .. } => {
+                                ::std::borrow::Cow::Borrowed(#variant_subname)
+                            }
+                        }
+                    },
+                    Fields::Unnamed(_fields) => {
+                        quote! {
+                            Self::#variant_ident(..) => {
+                                ::std::borrow::Cow::Borrowed(#variant_subname)
+                            }
+                        }
+                    },
+                    Fields::Unit => {
+                        quote! {
+                            Self::#variant_ident => {
+                                ::std::borrow::Cow::Borrowed(#variant_subname)
+                            }
+                        }
+                    },
+                }
+                
+            }).collect();
+
+            quote! {
+                match self {
+                    #branches
+                }
+            }
+        },
+        _ => quote! {
+            ::std::borrow::Cow::Borrowed(#name)
+        },
+    }
 }
 
 fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
@@ -211,37 +259,60 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                             field_ident
                         }).collect();
 
-                        let content: TokenStream = field_names.iter().enumerate().map(|(index, field)| {
-                            let name_string = format!("{}", index);
+                        // If the tuple enum has only one field, just include its content directly.
+                        let content: TokenStream = if field_names.len() == 1 {
+                            let field = field_names.get(0).unwrap();
 
                             if mutable {
                                 quote! {
-                                    ::egui_propertytree::PropertyDisplay::field_ui_mut(
+                                    ::egui_propertytree::PropertyDisplay::expanded_ui_mut(
                                         #field,
-                                        &::egui_propertytree::field::FieldContext {
-                                            name: ::std::borrow::Cow::Borrowed(#name_string),
-                                            kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
-                                            depth: __propertytree_derive_field_context.depth.saturating_add(1),
-                                            settings: __propertytree_derive_field_context.settings.clone(),
-                                        },
+                                        __propertytree_derive_field_context,
                                         __propertytree_derive_egui_ui
                                     );
                                 }
                             } else {
-                                quote!{
-                                    ::egui_propertytree::PropertyDisplay::field_ui(
+                                quote! {
+                                    ::egui_propertytree::PropertyDisplay::expanded_ui(
                                         #field,
-                                        &::egui_propertytree::field::FieldContext {
-                                            name: ::std::borrow::Cow::Borrowed(#name_string),
-                                            kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
-                                            depth: __propertytree_derive_field_context.depth.saturating_add(1),
-                                            settings: __propertytree_derive_field_context.settings.clone(),
-                                        },
+                                        __propertytree_derive_field_context,
                                         __propertytree_derive_egui_ui
                                     );
                                 }
                             }
-                        }).collect();
+                        } else {
+                            field_names.iter().enumerate().map(|(index, field)| {
+                                let name_string = format!("{}", index);
+
+                                if mutable {
+                                    quote! {
+                                        ::egui_propertytree::PropertyDisplay::field_ui_mut(
+                                            #field,
+                                            &::egui_propertytree::field::FieldContext {
+                                                name: ::std::borrow::Cow::Borrowed(#name_string),
+                                                kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
+                                                depth: __propertytree_derive_field_context.depth.saturating_add(1),
+                                                settings: __propertytree_derive_field_context.settings.clone(),
+                                            },
+                                            __propertytree_derive_egui_ui
+                                        );
+                                    }
+                                } else {
+                                    quote!{
+                                        ::egui_propertytree::PropertyDisplay::field_ui(
+                                            #field,
+                                            &::egui_propertytree::field::FieldContext {
+                                                name: ::std::borrow::Cow::Borrowed(#name_string),
+                                                kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
+                                                depth: __propertytree_derive_field_context.depth.saturating_add(1),
+                                                settings: __propertytree_derive_field_context.settings.clone(),
+                                            },
+                                            __propertytree_derive_egui_ui
+                                        );
+                                    }
+                                }
+                            }).collect()
+                        };
 
                         quote! {
                             Self::#variant_ident(#(#field_names, )*) => {
