@@ -7,9 +7,9 @@ edition = "2024"
 [dependencies]
 egui_propertytree = { path = "../../egui_propertytree" }
 
-egui = "0.32"
-egui_extras = "0.32"
-eframe = { version = "0.32", features = [] }
+egui = "0.31"
+egui_extras = "0.31"
+eframe = { version = "0.31", features = [] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "0.2.131"

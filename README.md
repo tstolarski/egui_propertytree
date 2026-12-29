@@ -17,4 +17,4 @@ To compile for web, ensure you have the `wasm32-unknown-unknown` target installe
 
 | `egui_propertytree` | `egui` |
 | --- | --- |
-| 0.1 | 0.32 |
+| 0.1 | 0.31 |
