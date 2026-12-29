@@ -1,4 +1,4 @@
 
-mod arraylikes;
+mod iterables;
 mod scalars;
 mod strings;
