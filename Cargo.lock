@@ -915,7 +915,7 @@ dependencies = [
 
 [[package]]
 name = "egui_propertytree"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "egui",
  "egui_propertytree_derive",
@@ -925,7 +925,7 @@ dependencies = [
 
 [[package]]
 name = "egui_propertytree_derive"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "proc-macro2",
  "quote",

@@ -1,5 +1,9 @@
 # egui_propertytree
 
+> [!WARNING]
+> This crate is new, and the full extent of its design details have not been fully decided upon yet.
+> Trait requirements, implementation details, and so on are expected to change at this stage.
+
 This is a library that allows easy creation of egui "property tree" widgets for examining structures, similar to what you might find in Visual Studio.
 This allows you to see the structure and contents of data in the same way that you might through `#[derive(Debug)]`, but as an interactive egui widget.
 

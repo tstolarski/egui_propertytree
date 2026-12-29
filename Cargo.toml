@@ -8,6 +8,10 @@ members = [
 resolver = "3"
 
 [workspace.package]
+version = "0.1.0-alpha.1"
+edition = "2024"
+
 homepage = "https://github.com/tstolarski/egui_propertytree"
 repository = "https://github.com/tstolarski/egui_propertytree"
 readme = "README.md"
+license = "MIT OR Apache-2.0"
