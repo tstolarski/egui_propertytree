@@ -1,6 +1,8 @@
 
 use std::borrow::Cow;
 
+use egui::RichText;
+
 pub use egui_propertytree_derive::PropertyDisplay;
 
 
@@ -41,7 +43,7 @@ pub trait PropertyDisplay {
     /// 
     /// If you don't need any kind of special UI, prefer overriding [`Self::accessory_text`].
     fn accessory_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) {
-        ui.label(self.accessory_text());
+        ui.label(RichText::new(self.accessory_text()).italics().weak());
     }
 
     /// Whether this field can be "expanded".
@@ -58,6 +60,13 @@ pub trait PropertyDisplay {
         self.expanded_ui(context, ui)
     }
 
+    /// The "header UI", aka how the field looks on the line where it is collapsed.
+    fn header_ui(&self, context: &FieldContext, ui: &mut egui::Ui) {
+        ui.label(RichText::new(&*context.name).strong());
+
+        self.accessory_ui(context, ui);
+    }
+
     /// How this is drawn as a field
     fn field_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         let id = ui.make_persistent_id(&*context.name);
@@ -68,9 +77,7 @@ pub trait PropertyDisplay {
                 id,
                 context.depth < context.settings.default_open_depth()
             ).show_header(ui, |ui| {
-                ui.label(&*context.name);
-
-                self.accessory_ui(context, ui);
+                self.header_ui(context, ui);
             }).body(|ui| {
                 self.expanded_ui(context, ui);
             }).0
@@ -84,15 +91,12 @@ pub trait PropertyDisplay {
                 );
                 ui.spacing_mut().item_spacing = prev_item_spacing;
 
-                // Draw heading label
-                ui.label(&*context.name);
-
-                self.accessory_ui(context, ui);
+                self.header_ui(context, ui);
             }).response
         }
     }
 
-    /// How this is drawn as a field
+    /// How this is drawn as a field (when mutable)
     fn field_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         let id = ui.make_persistent_id(&*context.name);
 
@@ -102,9 +106,7 @@ pub trait PropertyDisplay {
                 id,
                 context.depth < context.settings.default_open_depth()
             ).show_header(ui, |ui| {
-                ui.label(&*context.name);
-
-                self.accessory_ui(context, ui);
+                self.header_ui(context, ui);
             }).body(|ui| {
                 self.expanded_ui_mut(context, ui);
             }).0
@@ -118,10 +120,7 @@ pub trait PropertyDisplay {
                 );
                 ui.spacing_mut().item_spacing = prev_item_spacing;
 
-                // Draw heading label
-                ui.label(&*context.name);
-
-                self.accessory_ui(context, ui);
+                self.header_ui(context, ui);
             }).response
         }
     }
