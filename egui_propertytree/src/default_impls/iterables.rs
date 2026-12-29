@@ -2,6 +2,7 @@
 use std::borrow::Cow;
 
 use crate::PropertyDisplay;
+use crate::field::{FieldContext, FieldKind};
 
 
 impl<T: PropertyDisplay> PropertyDisplay for &[T] {
@@ -17,26 +18,28 @@ impl<T: PropertyDisplay> PropertyDisplay for &[T] {
         true
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         ui.vertical(|ui| {
             for (index, value) in self.iter().enumerate() {
-                ui.horizontal(|ui| {
-                    ui.label(format!("[{}]", index));
-                    // todo: rollout logic
-                    value.expanded_ui(ui);
-                });
+                value.field_ui(&FieldContext {
+                    name: Cow::Owned(format!("[{}]", index)),
+                    kind: FieldKind::PublicGeneral,
+                    depth: context.depth.saturating_add(1),
+                    settings: context.settings.clone(),
+                }, ui);
             }
         }).response
     }
 
-    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         ui.vertical(|ui| {
             for (index, value) in self.iter().enumerate() {
-                ui.horizontal(|ui| {
-                    ui.label(format!("[{}]", index));
-                    // todo: rollout logic
-                    value.expanded_ui(ui);
-                });
+                value.field_ui(&FieldContext {
+                    name: Cow::Owned(format!("[{}]", index)),
+                    kind: FieldKind::PublicGeneral,
+                    depth: context.depth.saturating_add(1),
+                    settings: context.settings.clone(),
+                }, ui);
             }
         }).response
     }
@@ -55,26 +58,28 @@ impl<T: PropertyDisplay> PropertyDisplay for &mut [T] {
         true
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         ui.vertical(|ui| {
             for (index, value) in self.iter().enumerate() {
-                ui.horizontal(|ui| {
-                    ui.label(format!("[{}]", index));
-                    // todo: rollout logic
-                    value.expanded_ui(ui);
-                });
+                value.field_ui(&FieldContext {
+                    name: Cow::Owned(format!("[{}]", index)),
+                    kind: FieldKind::PublicGeneral,
+                    depth: context.depth.saturating_add(1),
+                    settings: context.settings.clone(),
+                }, ui);
             }
         }).response
     }
 
-    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         ui.vertical(|ui| {
             for (index, value) in self.iter_mut().enumerate() {
-                ui.horizontal(|ui| {
-                    ui.label(format!("[{}]", index));
-                    // todo: rollout logic
-                    value.expanded_ui_mut(ui);
-                });
+                value.field_ui_mut(&FieldContext {
+                    name: Cow::Owned(format!("[{}]", index)),
+                    kind: FieldKind::PublicGeneral,
+                    depth: context.depth.saturating_add(1),
+                    settings: context.settings.clone(),
+                }, ui);
             }
         }).response
     }
@@ -94,26 +99,28 @@ impl<T: PropertyDisplay> PropertyDisplay for [T] {
         true
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         ui.vertical(|ui| {
             for (index, value) in self.iter().enumerate() {
-                ui.horizontal(|ui| {
-                    ui.label(format!("[{}]", index));
-                    // todo: rollout logic
-                    value.expanded_ui(ui);
-                });
+                value.field_ui(&FieldContext {
+                    name: Cow::Owned(format!("[{}]", index)),
+                    kind: FieldKind::PublicGeneral,
+                    depth: context.depth.saturating_add(1),
+                    settings: context.settings.clone(),
+                }, ui);
             }
         }).response
     }
 
-    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         ui.vertical(|ui| {
             for (index, value) in self.iter_mut().enumerate() {
-                ui.horizontal(|ui| {
-                    ui.label(format!("[{}]", index));
-                    // todo: rollout logic
-                    value.expanded_ui_mut(ui);
-                });
+                value.field_ui_mut(&FieldContext {
+                    name: Cow::Owned(format!("[{}]", index)),
+                    kind: FieldKind::PublicGeneral,
+                    depth: context.depth.saturating_add(1),
+                    settings: context.settings.clone(),
+                }, ui);
             }
         }).response
     }
@@ -132,12 +139,12 @@ impl<T: PropertyDisplay, const N: usize> PropertyDisplay for [T; N] {
         true
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
-        PropertyDisplay::expanded_ui(&self[..], ui)
+    fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
+        PropertyDisplay::expanded_ui(&self[..], context, ui)
     }
 
-    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
-        PropertyDisplay::expanded_ui_mut(&mut self[..], ui)
+    fn expanded_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
+        PropertyDisplay::expanded_ui_mut(&mut self[..], context, ui)
     }
 }
 
@@ -154,12 +161,12 @@ impl<T: PropertyDisplay> PropertyDisplay for Vec<T> {
         true
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
-        PropertyDisplay::expanded_ui(&self[..], ui)
+    fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
+        PropertyDisplay::expanded_ui(&self[..], context, ui)
     }
 
-    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
-        PropertyDisplay::expanded_ui_mut(&mut self[..], ui)
+    fn expanded_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
+        PropertyDisplay::expanded_ui_mut(&mut self[..], context, ui)
     }
 }
 
@@ -176,26 +183,28 @@ impl<T: PropertyDisplay> PropertyDisplay for std::collections::VecDeque<T> {
         true
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         ui.vertical(|ui| {
             for (index, value) in self.iter().enumerate() {
-                ui.horizontal(|ui| {
-                    ui.label(format!("[{}]", index));
-                    // todo: rollout logic
-                    value.expanded_ui(ui);
-                });
+                value.field_ui(&FieldContext {
+                    name: Cow::Owned(format!("[{}]", index)),
+                    kind: FieldKind::PublicGeneral,
+                    depth: context.depth.saturating_add(1),
+                    settings: context.settings.clone(),
+                }, ui);
             }
         }).response
     }
 
-    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         ui.vertical(|ui| {
             for (index, value) in self.iter_mut().enumerate() {
-                ui.horizontal(|ui| {
-                    ui.label(format!("[{}]", index));
-                    // todo: rollout logic
-                    value.expanded_ui_mut(ui);
-                });
+                value.field_ui_mut(&FieldContext {
+                    name: Cow::Owned(format!("[{}]", index)),
+                    kind: FieldKind::PublicGeneral,
+                    depth: context.depth.saturating_add(1),
+                    settings: context.settings.clone(),
+                }, ui);
             }
         }).response
     }

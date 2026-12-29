@@ -50,13 +50,13 @@ pub fn derive_property_tree(input: proc_macro::TokenStream) -> proc_macro::Token
                 #is_expandable
             }
 
-            fn expanded_ui(&self, ui: &mut ::egui::Ui) -> ::egui::Response {
+            fn expanded_ui(&self, field_context: &::egui_propertytree::field::FieldContext, ui: &mut ::egui::Ui) -> ::egui::Response {
                 ui.vertical(|ui| {
                     #expanded
                 }).response
             }
 
-            fn expanded_ui_mut(&mut self, ui: &mut ::egui::Ui) -> ::egui::Response {
+            fn expanded_ui_mut(&mut self, field_context: &::egui_propertytree::field::FieldContext, ui: &mut ::egui::Ui) -> ::egui::Response {
                 ui.vertical(|ui| {
                     #expanded_mut
                 }).response
@@ -79,17 +79,29 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                         if mutable {
                             let field = quote_spanned!(field.span() => &mut self.#name_ident);
                             quote! {
-                                ::egui_propertytree::PropertyDisplay::expanded_ui_mut(#field, ui);
+                                ::egui_propertytree::PropertyDisplay::field_ui_mut(
+                                    #field,
+                                    &::egui_propertytree::field::FieldContext {
+                                        name: ::std::borrow::Cow::Borrowed(#name_string),
+                                        kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
+                                        depth: field_context.depth.saturating_add(1),
+                                        settings: field_context.settings.clone(),
+                                    },
+                                    ui
+                                );
                             }
                         } else {
                             let field = quote_spanned!(field.span() => &self.#name_ident);
                             quote!{
-                                ui.add(
-                                    ::egui_propertytree::widgets::field::PropertyTreeField::new(
-                                        #field,
-                                        #name_string,
-                                        false
-                                    )
+                                ::egui_propertytree::PropertyDisplay::field_ui(
+                                    #field,
+                                    &::egui_propertytree::field::FieldContext {
+                                        name: ::std::borrow::Cow::Borrowed(#name_string),
+                                        kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
+                                        depth: field_context.depth.saturating_add(1),
+                                        settings: field_context.settings.clone(),
+                                    },
+                                    ui
                                 );
                             }
                         }
@@ -104,17 +116,29 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                         if mutable {
                             let field = quote_spanned!(field.span() => &mut self.#index);
                             quote! {
-                                ::egui_propertytree::PropertyDisplay::expanded_ui_mut(#field, ui);
+                                ::egui_propertytree::PropertyDisplay::field_ui_mut(
+                                    #field,
+                                    &::egui_propertytree::field::FieldContext {
+                                        name: ::std::borrow::Cow::Borrowed(#name_string),
+                                        kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
+                                        depth: field_context.depth.saturating_add(1),
+                                        settings: field_context.settings.clone(),
+                                    },
+                                    ui
+                                );
                             }
                         } else {
                             let field = quote_spanned!(field.span() => &self.#index);
                             quote!{
-                                ui.add(
-                                    ::egui_propertytree::widgets::field::PropertyTreeField::new(
-                                        #field,
-                                        #name_string,
-                                        false
-                                    )
+                                ::egui_propertytree::PropertyDisplay::field_ui(
+                                    #field,
+                                    &::egui_propertytree::field::FieldContext {
+                                        name: ::std::borrow::Cow::Borrowed(#name_string),
+                                        kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
+                                        depth: field_context.depth.saturating_add(1),
+                                        settings: field_context.settings.clone(),
+                                    },
+                                    ui
                                 );
                             }
                         }
@@ -144,16 +168,28 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
 
                             if mutable {
                                 quote! {
-                                    ::egui_propertytree::PropertyDisplay::expanded_ui_mut(#field, ui);
+                                    ::egui_propertytree::PropertyDisplay::field_ui_mut(
+                                        #field,
+                                        &::egui_propertytree::field::FieldContext {
+                                            name: ::std::borrow::Cow::Borrowed(#name_string),
+                                            kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
+                                            depth: field_context.depth.saturating_add(1),
+                                            settings: field_context.settings.clone(),
+                                        },
+                                        ui
+                                    );
                                 }
                             } else {
                                 quote!{
-                                    ui.add(
-                                        ::egui_propertytree::widgets::field::PropertyTreeField::new(
-                                            #field,
-                                            #name_string,
-                                            false
-                                        )
+                                    ::egui_propertytree::PropertyDisplay::field_ui(
+                                        #field,
+                                        &::egui_propertytree::field::FieldContext {
+                                            name: ::std::borrow::Cow::Borrowed(#name_string),
+                                            kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
+                                            depth: field_context.depth.saturating_add(1),
+                                            settings: field_context.settings.clone(),
+                                        },
+                                        ui
                                     );
                                 }
                             }
@@ -180,16 +216,28 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
 
                             if mutable {
                                 quote! {
-                                    ::egui_propertytree::PropertyDisplay::expanded_ui_mut(#field, ui);
+                                    ::egui_propertytree::PropertyDisplay::field_ui_mut(
+                                        #field,
+                                        &::egui_propertytree::field::FieldContext {
+                                            name: ::std::borrow::Cow::Borrowed(#name_string),
+                                            kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
+                                            depth: field_context.depth.saturating_add(1),
+                                            settings: field_context.settings.clone(),
+                                        },
+                                        ui
+                                    );
                                 }
                             } else {
                                 quote!{
-                                    ui.add(
-                                        ::egui_propertytree::widgets::field::PropertyTreeField::new(
-                                            #field,
-                                            #name_string,
-                                            false
-                                        )
+                                    ::egui_propertytree::PropertyDisplay::field_ui(
+                                        #field,
+                                        &::egui_propertytree::field::FieldContext {
+                                            name: ::std::borrow::Cow::Borrowed(#name_string),
+                                            kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
+                                            depth: field_context.depth.saturating_add(1),
+                                            settings: field_context.settings.clone(),
+                                        },
+                                        ui
                                     );
                                 }
                             }

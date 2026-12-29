@@ -1,7 +1,7 @@
 
 use std::borrow::Cow;
 
-use crate::PropertyDisplay;
+use crate::{PropertyDisplay, field::FieldContext};
 
 
 impl PropertyDisplay for str {
@@ -21,12 +21,12 @@ impl PropertyDisplay for str {
         true
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         // todo: use better display for strings
         ui.label(self)
     }
 
-    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui_mut(&mut self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         // todo: use better display for strings
         ui.label(&*self)
     }
@@ -49,12 +49,12 @@ impl PropertyDisplay for &str {
         true
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         // todo: use better display for strings
         ui.label(*self)
     }
 
-    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui_mut(&mut self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         // todo: use better display for strings
         ui.label(*self)
     }
@@ -77,12 +77,12 @@ impl PropertyDisplay for String {
         true
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         // todo: use better display for strings
         ui.label(self)
     }
 
-    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui_mut(&mut self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         // todo: use better display for strings
         ui.label(&*self)
     }

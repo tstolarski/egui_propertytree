@@ -2,6 +2,7 @@
 use std::borrow::Cow;
 
 use crate::PropertyDisplay;
+use crate::field::FieldContext;
 
 
 macro_rules! impl_propertytree_integer {
@@ -20,11 +21,11 @@ macro_rules! impl_propertytree_integer {
                 false
             }
 
-            fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+            fn expanded_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
                 ui.label(format!("{}", self))
             }
 
-            fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+            fn expanded_ui_mut(&mut self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
                 ui.label(format!("{}", self))
             }
         }
@@ -51,11 +52,11 @@ macro_rules! impl_propertytree_float {
                 false
             }
 
-            fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+            fn expanded_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
                 ui.label(format!("{}", self))
             }
 
-            fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+            fn expanded_ui_mut(&mut self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
                 ui.label(format!("{}", self))
             }
         }

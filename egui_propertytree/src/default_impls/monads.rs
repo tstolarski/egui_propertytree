@@ -1,6 +1,7 @@
 use std::borrow::Cow;
 
 use crate::PropertyDisplay;
+use crate::field::FieldContext;
 
 
 impl<T: PropertyDisplay> PropertyDisplay for Option<T> {
@@ -19,19 +20,19 @@ impl<T: PropertyDisplay> PropertyDisplay for Option<T> {
         self.is_some()
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         match self {
             Some(value) => {
-                value.expanded_ui(ui)
+                value.expanded_ui(context, ui)
             },
             None => ui.label("None"),
         }
     }
 
-    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         match self {
             Some(value) => {
-                value.expanded_ui_mut(ui)
+                value.expanded_ui_mut(context, ui)
             },
             None => ui.label("None"),
         }
@@ -54,16 +55,16 @@ impl <T: PropertyDisplay, E: std::error::Error> PropertyDisplay for Result<T, E>
         true
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         match self {
-            Ok(value) => value.expanded_ui(ui),
+            Ok(value) => value.expanded_ui(context, ui),
             Err(error) => ui.label(format!("{error}")),
         }
     }
 
-    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         match self {
-            Ok(value) => value.expanded_ui_mut(ui),
+            Ok(value) => value.expanded_ui_mut(context, ui),
             Err(error) => ui.label(format!("{error}")),
         }
     }

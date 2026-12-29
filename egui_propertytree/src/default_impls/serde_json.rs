@@ -1,7 +1,7 @@
 
 use std::borrow::Cow;
 
-use crate::PropertyDisplay;
+use crate::{PropertyDisplay, field::{FieldContext, FieldKind}};
 
 
 impl PropertyDisplay for serde_json::Value {
@@ -31,25 +31,57 @@ impl PropertyDisplay for serde_json::Value {
         }
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         match self {
             serde_json::Value::Null => ui.label("null"),
             serde_json::Value::Bool(value) => ui.label(if *value { "true" } else { "false" }),
-            serde_json::Value::Number(number) => PropertyDisplay::expanded_ui(number, ui),
-            serde_json::Value::String(value) => PropertyDisplay::expanded_ui(value, ui),
-            serde_json::Value::Array(values) => PropertyDisplay::expanded_ui(values, ui),
-            serde_json::Value::Object(map) => PropertyDisplay::expanded_ui(map, ui),
+            serde_json::Value::Number(number) => PropertyDisplay::expanded_ui(
+                number,
+                context,
+                ui
+            ),
+            serde_json::Value::String(value) => PropertyDisplay::expanded_ui(
+                value,
+                context,
+                ui
+            ),
+            serde_json::Value::Array(values) => PropertyDisplay::expanded_ui(
+                values,
+                context,
+                ui
+            ),
+            serde_json::Value::Object(map) => PropertyDisplay::expanded_ui(
+                map,
+                context,
+                ui
+            ),
         }
     }
 
-    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         match self {
             serde_json::Value::Null => ui.label("null"),
             serde_json::Value::Bool(value) => ui.label(if *value { "true" } else { "false" }),
-            serde_json::Value::Number(number) => PropertyDisplay::expanded_ui_mut(number, ui),
-            serde_json::Value::String(value) => PropertyDisplay::expanded_ui_mut(value, ui),
-            serde_json::Value::Array(values) => PropertyDisplay::expanded_ui_mut(values, ui),
-            serde_json::Value::Object(map) => PropertyDisplay::expanded_ui_mut(map, ui),
+            serde_json::Value::Number(number) => PropertyDisplay::expanded_ui_mut(
+                number,
+                context,
+                ui
+            ),
+            serde_json::Value::String(value) => PropertyDisplay::expanded_ui_mut(
+                value,
+                context,
+                ui
+            ),
+            serde_json::Value::Array(values) => PropertyDisplay::expanded_ui_mut(
+                values,
+                context,
+                ui
+            ),
+            serde_json::Value::Object(map) => PropertyDisplay::expanded_ui_mut(
+                map,
+                context,
+                ui
+            ),
         }
     }
 }
@@ -67,11 +99,11 @@ impl PropertyDisplay for serde_json::Number {
         false
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         ui.label(format!("{}", self))
     }
 
-    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui_mut(&mut self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         ui.label(format!("{}", self))
     }
 }
@@ -89,30 +121,28 @@ impl PropertyDisplay for serde_json::Map<String, serde_json::Value> {
         true
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         ui.vertical(|ui| {
             for (key, value) in self.iter() {
-                ui.add(
-                    crate::widgets::field::PropertyTreeField::new(
-                        value,
-                        key,
-                        false
-                    )
-                );
+                value.field_ui(&FieldContext {
+                    depth: context.depth.saturating_add(1),
+                    name: Cow::Borrowed(key),
+                    kind: FieldKind::PublicGeneral,
+                    settings: context.settings.clone(),
+                }, ui);
             }
         }).response
     }
 
-    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+    fn expanded_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         ui.vertical(|ui| {
-            for (key, value) in self.iter() {
-                ui.add(
-                    crate::widgets::field::PropertyTreeField::new(
-                        value,
-                        key,
-                        false
-                    )
-                );
+            for (key, value) in self.iter_mut() {
+                value.field_ui_mut(&FieldContext {
+                    depth: context.depth.saturating_add(1),
+                    name: Cow::Borrowed(key),
+                    kind: FieldKind::PublicGeneral,
+                    settings: context.settings.clone(),
+                }, ui);
             }
         }).response
     }
