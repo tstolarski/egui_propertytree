@@ -18,7 +18,10 @@ pub enum FieldKind {
     PrivateGeneral,
 }
 
-
+/// Context that fields can use when determining how to draw themselves.
+/// 
+/// If you create a custom implementation of [`egui_propertytree::settings::PropertyTreeSettings`],
+/// you can make your own dynamic settings configuration.
 pub struct FieldContext<'name, 'settings> {
     pub name: Cow<'name, str>,
     pub kind: FieldKind,

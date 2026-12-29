@@ -13,9 +13,13 @@ impl PropertyTreeDemoApp {
 
 impl eframe::App for PropertyTreeDemoApp {
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
-        egui::TopBottomPanel::top("propertytree:top").show(ctx, |ui| {
+        egui::TopBottomPanel::top("propertytree:description").show(ctx, |ui| {
             ui.horizontal_wrapped(|ui| {
-                self.target_selector.selector_ui(ui);
+                ui.label("This is a demo for ");
+
+                ui.add(egui::Hyperlink::from_label_and_url(
+                    "egui_propertytree", "https://github.com/tstolarski/egui_propertytree"
+                ));
                 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     egui::widgets::global_theme_preference_buttons(ui);
@@ -23,6 +27,12 @@ impl eframe::App for PropertyTreeDemoApp {
                 });
             });
 
+        });
+
+        egui::TopBottomPanel::top("propertytree:selector").show(ctx, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                self.target_selector.selector_ui(ui);
+            });
         });
 
         egui::SidePanel::left("propertytree:editor").min_width(480.0).show(ctx, |ui| {

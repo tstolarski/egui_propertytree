@@ -9,11 +9,26 @@ pub mod field;
 pub mod settings;
 pub mod tree;
 
-pub use tree::PropertyTree;
+pub use tree::{PropertyTree, PropertyTreeMut};
 
 use field::FieldContext;
 
 
+/// A trait that determines how a type can be drawn in the property tree.
+/// 
+/// The most pertinent methods to define are [`Self::accessory_text`], which determines what text appears next
+/// to the field name in the expandable field entry, and [`Self::expanded_ui`], which determines what is drawn
+/// in the expanded field.
+/// If your field can be represented without needing expansion, you can override [`Self::is_expandable`] and
+/// return `false`.
+/// 
+/// You can define [`Self::accessory_ui`] if you want more control over how the accessory is drawn, for instance,
+/// if your type is best represented by a graphic even in a small space (such as a colour).
+/// 
+/// Defining [`Self::expanded_ui_mut`] lets you make controls that modify the type in some way when a
+/// [`PropertyTreeMut`] is used.
+/// 
+/// This trait is not yet completely stable and is subject to changes until the library is out of alpha/beta.
 pub trait PropertyDisplay {
     fn type_name() -> Cow<'static, str>;
 
@@ -31,13 +46,17 @@ pub trait PropertyDisplay {
 
     /// Whether this field can be "expanded".
     /// Usually true for structs and struct enums, may be false for unit/scalar types.
-    fn is_expandable(&self) -> bool;
+    fn is_expandable(&self) -> bool { 
+        true
+    }
 
     /// The UI this should show when expanded in read-only mode.
     fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response;
 
     /// The UI this should show when expanded in read-write mode.
-    fn expanded_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response;
+    fn expanded_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
+        self.expanded_ui(context, ui)
+    }
 
     /// How this is drawn as a field
     fn field_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
