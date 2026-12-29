@@ -7,6 +7,12 @@ It provides implementations for the majority of built-in types and a derive macr
 
 This project is not endorsed by or directly associated with the upstream `egui` project.
 
+# Building example app
+
+Clone the repository, and run `cargo run --release -p propertytree_demo_app`.
+
+To compile for web, ensure you have the `wasm32-unknown-unknown` target installed, install [Trunk](https://trunk-rs.github.io/trunk/) using `cargo install --locked trunk`, then use `trunk serve` to debug or `trunk build` to build to the `dist` folder.
+
 # Compatibility table
 
 | `egui_propertytree` | `egui` |
