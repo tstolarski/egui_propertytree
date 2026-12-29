@@ -1,0 +1,36 @@
+/*
+    When compiled with the `serde_json` feature enabled, `egui_propertytree` provides a default implementation
+    for [`serde_json::Value`], [`serde_json::Number`], and [`serde_json::Map`].
+
+    This allows you to use PropertyTree with JSON like this:
+    ```rs
+    if let Ok(value) = serde_json::from_str::<serde_json::Value>(&input_string) {
+        ui.add(
+            egui_propertytree::PropertyTree::new(
+                &value
+            )
+        );
+    }
+    ```
+
+    Or, you could use it to make a property tree out of a struct that supports `serde` but doesn't implement `PropertyDisplay`:
+    ```rs
+    if let Ok(value) = serde_json::to_value(&input_object) {
+        ui.add(
+            egui_propertytree::PropertyTree::new(
+                &value
+            )
+        );
+    }
+    ```
+
+    This example is editable so you can experiment a little bit with `egui_propertytree` without having to add it to a project.
+
+    Note though, that using `#[derive(egui_propertytree::PropertyDisplay)]` will yield a much better display, as you have the option
+    of manually implementing [`PropertyDisplay`] on nested types to integrate your own widgets, and it can account for visibility
+    or provide special display methods for Rust types.
+*/
+{
+    "a": 1,
+    "b": 2
+}

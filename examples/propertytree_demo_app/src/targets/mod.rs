@@ -8,6 +8,7 @@ pub mod unnamed_struct;
 
 
 #[derive(PartialEq, Eq)]
+#[derive(Clone, Copy)]
 pub enum Target {
     NamedStruct,
     UnnamedStruct,
@@ -16,6 +17,39 @@ pub enum Target {
     TupleEnum,
     UnitEnum,
     Json,
+}
+
+impl Target {
+    pub fn all() -> &'static [Target] {
+        &[
+            Self::NamedStruct,
+            Self::UnnamedStruct,
+            Self::UnitStruct,
+            Self::StructEnum,
+            Self::TupleEnum,
+            Self::UnitEnum,
+            Self::Json,
+        ]
+    }
+
+    pub fn label(&self) -> &'static str {
+        match self {
+            Self::NamedStruct => "Struct with named fields",
+            Self::UnnamedStruct => "Struct with unnamed fields",
+            Self::UnitStruct => "Unit struct",
+            Self::StructEnum => "Enum with struct variants",
+            Self::TupleEnum => "Enum with tuple variants",
+            Self::UnitEnum => "Enum with unit variants",
+            Self::Json => "JSON (editable)",
+        }
+    }
+
+    pub fn editable(&self) -> bool {
+        match self {
+            Self::Json => true,
+            _ => false,
+        }
+    }
 }
 
 pub struct TargetSelector {
@@ -27,22 +61,20 @@ impl Default for TargetSelector {
     fn default() -> Self {
         Self {
             current_target: Target::NamedStruct,
-            json_text: "".to_owned(),
+            json_text: include_str!("./serde_json.jsonc").to_owned(),
         }
     }
 }
 
 impl TargetSelector {
     pub fn selector_ui(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
-            ui.selectable_value(&mut self.current_target, Target::NamedStruct, "Struct with named fields");
-            ui.selectable_value(&mut self.current_target, Target::UnnamedStruct, "Struct with unnamed fields");
-            ui.selectable_value(&mut self.current_target, Target::UnitStruct, "Unit struct");
-            ui.selectable_value(&mut self.current_target, Target::StructEnum, "Enum with struct variants");
-            ui.selectable_value(&mut self.current_target, Target::TupleEnum, "Enum with tuple variants");
-            ui.selectable_value(&mut self.current_target, Target::UnitEnum, "Enum with unit variants");
-            ui.selectable_value(&mut self.current_target, Target::Json, "JSON");
-        });
+        egui::ComboBox::from_label("Demo")
+            .selected_text(self.current_target.label())
+            .show_ui(ui, |ui| {
+                for value in Target::all() {
+                    ui.selectable_value(&mut self.current_target, *value, value.label());
+                }
+            });
     }
 
     pub fn text_ui(&mut self, ui: &mut egui::Ui) {
