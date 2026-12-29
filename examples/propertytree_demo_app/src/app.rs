@@ -13,7 +13,6 @@ impl PropertyTreeDemoApp {
 
 impl eframe::App for PropertyTreeDemoApp {
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
-
         egui::TopBottomPanel::top("propertytree:top").show(ctx, |ui| {
             ui.horizontal_wrapped(|ui| {
                 self.target_selector.selector_ui(ui);
@@ -26,7 +25,7 @@ impl eframe::App for PropertyTreeDemoApp {
 
         });
 
-        egui::SidePanel::left("propertytree:editor").show(ctx, |ui| {
+        egui::SidePanel::left("propertytree:editor").min_width(480.0).show(ctx, |ui| {
             self.target_selector.text_ui(ui);
         });
         

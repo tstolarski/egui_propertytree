@@ -80,31 +80,25 @@ impl TargetSelector {
     pub fn text_ui(&mut self, ui: &mut egui::Ui) {
         match self.current_target {
             Target::NamedStruct => {
-                let mut string = include_str!("./named_struct.rs");
-                ui.text_edit_multiline(&mut string);
+                display_code(ui, include_str!("./named_struct.rs"), "rs");
             },
             Target::UnnamedStruct => {
-                let mut string = include_str!("./unnamed_struct.rs");
-                ui.text_edit_multiline(&mut string);
+                display_code(ui, include_str!("./unnamed_struct.rs"), "rs");
             },
             Target::UnitStruct => {
-                let mut string = include_str!("./unit_struct.rs");
-                ui.text_edit_multiline(&mut string);
+                display_code(ui, include_str!("./unit_struct.rs"), "rs");
             },
             Target::StructEnum => {
-                let mut string = include_str!("./struct_enum.rs");
-                ui.text_edit_multiline(&mut string);
+                display_code(ui, include_str!("./struct_enum.rs"), "rs");
             },
             Target::TupleEnum => {
-                let mut string = include_str!("./tuple_enum.rs");
-                ui.text_edit_multiline(&mut string);
+                display_code(ui, include_str!("./tuple_enum.rs"), "rs");
             },
             Target::UnitEnum => {
-                let mut string = include_str!("./unit_enum.rs");
-                ui.text_edit_multiline(&mut string);
+                display_code(ui, include_str!("./unit_enum.rs"), "rs");
             },
             Target::Json => {
-                ui.text_edit_multiline(&mut self.json_text);
+                display_code_mut(ui, &mut self.json_text, "json");
             },
         }
     }
@@ -169,4 +163,37 @@ impl TargetSelector {
             },
         }
     }
+}
+
+fn display_code(ui: &mut egui::Ui, code: &str, language: &str) -> egui::Response {
+    let code_theme = egui_extras::syntax_highlighting::CodeTheme::from_memory(ui.ctx(), ui.style());
+
+    egui::ScrollArea::vertical().show(ui, |ui| {
+        egui_extras::syntax_highlighting::code_view_ui(ui, &code_theme, code, language)
+    }).inner
+}
+
+fn display_code_mut(ui: &mut egui::Ui, code: &mut String, language: &str) -> egui::Response {
+    let code_theme = egui_extras::syntax_highlighting::CodeTheme::from_memory(ui.ctx(), ui.style());
+
+    egui::ScrollArea::vertical().show(ui, |ui| {
+        ui.add(
+            egui::TextEdit::multiline(code)
+                .font(egui::TextStyle::Monospace)
+                .code_editor()
+                .desired_width(f32::INFINITY)
+                .layouter(&mut |ui: &egui::Ui, string: &str, wrap_width: f32| {
+                    let mut layout_job = egui_extras::syntax_highlighting::highlight(
+                        ui.ctx(),
+                        ui.style(),
+                        &code_theme,
+                        string,
+                        language
+                    );
+                    layout_job.wrap.max_width = wrap_width;
+
+                    ui.fonts(|f| f.layout_job(layout_job))
+                })
+        )
+    }).inner
 }

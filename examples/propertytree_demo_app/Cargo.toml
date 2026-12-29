@@ -8,7 +8,7 @@ edition = "2024"
 egui_propertytree = { path = "../../egui_propertytree", features = ["serde_json"] }
 
 egui = "0.31"
-egui_extras = "0.31"
+egui_extras = { version = "0.31", features = ["syntect"] }
 eframe = { version = "0.31", features = [] }
 
 serde = { version = "1" }
