@@ -15,13 +15,15 @@ egui_propertytree_derive = { version = "0.1.0-alpha.1", path = "../egui_property
 
 egui = "0.31"
 
-serde = { version = "1", optional = true }
+#serde = { version = "1", optional = true }
 serde_json = { version = "1", optional = true }
 
 [features]
 default = ["default_impls"]
 
-serde = ["dep:serde"]
+serde = [
+    #"dep:serde"
+]
 serde_json = ["serde", "dep:serde_json"]
 
 default_impls_iterables = []

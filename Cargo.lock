@@ -950,7 +950,6 @@ version = "0.1.0-alpha.1"
 dependencies = [
  "egui",
  "egui_propertytree_derive",
- "serde",
  "serde_json",
 ]
 
