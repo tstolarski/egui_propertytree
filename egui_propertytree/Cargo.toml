@@ -11,7 +11,7 @@ license.workspace = true
 
 
 [dependencies]
-egui_propertytree_derive = { path = "../egui_propertytree_derive" }
+egui_propertytree_derive = { version = "0.1.0-alpha.1", path = "../egui_propertytree_derive" }
 
 egui = "0.31"
 
