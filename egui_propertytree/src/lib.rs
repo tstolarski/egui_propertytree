@@ -62,37 +62,67 @@ pub trait PropertyDisplay {
     fn field_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         let id = ui.make_persistent_id(&*context.name);
 
-        egui::collapsing_header::CollapsingState::load_with_default_open(
-            ui.ctx(),
-            id,
-            context.depth < context.settings.default_open_depth()
-        ).show_header(ui, |ui| {
-            ui.horizontal(|ui| {
+        if self.is_expandable() {
+            egui::collapsing_header::CollapsingState::load_with_default_open(
+                ui.ctx(),
+                id,
+                context.depth < context.settings.default_open_depth()
+            ).show_header(ui, |ui| {
                 ui.label(&*context.name);
 
                 self.accessory_ui(context, ui);
-            });
-        }).body(|ui| {
-            self.expanded_ui(context, ui);
-        }).0
+            }).body(|ui| {
+                self.expanded_ui(context, ui);
+            }).0
+        } else {
+            ui.horizontal(|ui| {
+                // Create equivalent space that would have been made by the collapsing header
+                let prev_item_spacing = ui.spacing_mut().item_spacing;
+                ui.spacing_mut().item_spacing.x = 0.0;
+                ui.allocate_space(
+                    egui::vec2(ui.spacing().indent, ui.spacing().icon_width)
+                );
+                ui.spacing_mut().item_spacing = prev_item_spacing;
+
+                // Draw heading label
+                ui.label(&*context.name);
+
+                self.accessory_ui(context, ui);
+            }).response
+        }
     }
 
     /// How this is drawn as a field
     fn field_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         let id = ui.make_persistent_id(&*context.name);
 
-        egui::collapsing_header::CollapsingState::load_with_default_open(
-            ui.ctx(),
-            id,
-            context.depth < context.settings.default_open_depth()
-        ).show_header(ui, |ui| {
-            ui.horizontal(|ui| {
+        if self.is_expandable() {
+            egui::collapsing_header::CollapsingState::load_with_default_open(
+                ui.ctx(),
+                id,
+                context.depth < context.settings.default_open_depth()
+            ).show_header(ui, |ui| {
                 ui.label(&*context.name);
 
                 self.accessory_ui(context, ui);
-            });
-        }).body(|ui| {
-            self.expanded_ui(context, ui);
-        }).0
+            }).body(|ui| {
+                self.expanded_ui_mut(context, ui);
+            }).0
+        } else {
+            ui.horizontal(|ui| {
+                // Create equivalent space that would have been made by the collapsing header
+                let prev_item_spacing = ui.spacing_mut().item_spacing;
+                ui.spacing_mut().item_spacing.x = 0.0;
+                ui.allocate_space(
+                    egui::vec2(ui.spacing().indent, ui.spacing().icon_width)
+                );
+                ui.spacing_mut().item_spacing = prev_item_spacing;
+
+                // Draw heading label
+                ui.label(&*context.name);
+
+                self.accessory_ui(context, ui);
+            }).response
+        }
     }
 }
