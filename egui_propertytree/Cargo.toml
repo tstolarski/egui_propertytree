@@ -2,6 +2,10 @@
 name = "egui_propertytree"
 version = "0.1.0"
 edition = "2024"
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+
 
 [dependencies]
 egui_propertytree_derive = { path = "../egui_propertytree_derive" }
