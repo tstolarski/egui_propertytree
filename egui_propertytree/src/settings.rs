@@ -2,7 +2,7 @@
 /// Trait that allows surfacing settings that fields can read.
 /// 
 /// You can use a struct that implements this trait with
-/// [`egui_propertytree::PropertyTree::with_settings`] to have more control over
+/// [`crate::PropertyTree::with_settings`] to have more control over
 /// how fields are drawn.
 /// 
 /// If you just want a default implementation, use [`DefaultPropertyTreeSettings`].

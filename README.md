@@ -11,6 +11,29 @@ It provides implementations for the majority of built-in types and a derive macr
 
 This project is not endorsed by or directly associated with the upstream `egui` project.
 
+# Usage
+
+Derive `PropertyDisplay` on any types you would like to be usable within the tree:
+```rs
+#[derive(egui_propertytree::PropertyDisplay)]
+pub struct MyStruct {
+    pub my_field_a: f32,
+    pub my_field_b: i32,
+}
+```
+
+Then you can add the `PropertyTree` widget and pass it a reference to any type that implements `PropertyDisplay`:
+```rs
+ui.add(
+    egui_propertytree::PropertyTree::new(
+        &MyStruct {
+            my_field_a: 1.0,
+            my_field_b: 2,
+        }
+    )
+);
+```
+
 # Building example app
 
 Clone the repository, and run `cargo run --release -p propertytree_demo_app`.

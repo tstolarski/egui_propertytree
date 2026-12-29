@@ -1,5 +1,6 @@
 [package]
 name = "egui_propertytree_derive"
+description = "Derive macro implementation for egui_propertytree"
 version.workspace = true
 edition.workspace = true
 repository.workspace = true

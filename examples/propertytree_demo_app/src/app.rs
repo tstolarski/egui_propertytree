@@ -4,7 +4,7 @@ pub struct PropertyTreeDemoApp {
 }
 
 impl PropertyTreeDemoApp {
-    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+    pub fn new(_cc: &eframe::CreationContext<'_>) -> Self {
         Self {
             target_selector: Default::default(),
         }
@@ -12,7 +12,7 @@ impl PropertyTreeDemoApp {
 }
 
 impl eframe::App for PropertyTreeDemoApp {
-    fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         egui::TopBottomPanel::top("propertytree:description").show(ctx, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.label("This is a demo for ");

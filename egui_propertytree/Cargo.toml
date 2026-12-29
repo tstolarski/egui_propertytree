@@ -1,5 +1,8 @@
 [package]
 name = "egui_propertytree"
+description = "A library for creating interactive property trees from structs."
+categories = ["gui", "development-tools", "visualization"]
+keywords = ["egui", "property", "tree", "widget"]
 version.workspace = true
 edition.workspace = true
 repository.workspace = true
