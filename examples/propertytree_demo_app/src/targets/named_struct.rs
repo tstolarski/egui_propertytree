@@ -1,6 +1,6 @@
 
 #[derive(egui_propertytree::PropertyDisplay)]
-pub struct ExampleStructure {
+pub struct ExampleNamedStruct {
     pub public_field: f32,
     private_field: f32,
     
@@ -8,7 +8,7 @@ pub struct ExampleStructure {
 
 }
 
-impl Default for ExampleStructure {
+impl Default for ExampleNamedStruct {
     fn default() -> Self {
         Self {
             public_field: 1.0,

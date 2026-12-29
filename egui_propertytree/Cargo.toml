@@ -7,3 +7,10 @@ edition = "2024"
 egui_propertytree_derive = { path = "../egui_propertytree_derive" }
 
 egui = "0.31"
+
+serde = { version = "1", optional = true }
+serde_json = { version = "1", optional = true }
+
+[features]
+serde = ["dep:serde"]
+serde_json = ["serde", "dep:serde_json"]

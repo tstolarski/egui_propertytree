@@ -5,11 +5,15 @@ publish = false
 edition = "2024"
 
 [dependencies]
-egui_propertytree = { path = "../../egui_propertytree" }
+egui_propertytree = { path = "../../egui_propertytree", features = ["serde_json"] }
 
 egui = "0.31"
 egui_extras = "0.31"
 eframe = { version = "0.31", features = [] }
+
+serde = { version = "1" }
+serde_json = { version = "1" }
+json_comments = { version = "0.2" }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "0.2.131"
