@@ -123,7 +123,7 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                 },
                 Fields::Unit => {
                     quote! {
-                        ui.label("Unit struct");
+                        ui.label(#name);
                     }
                 },
             }
@@ -160,7 +160,7 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                         }).collect();
 
                         quote! {
-                            Self::#variant_ident(#(#field_names, )*) => {
+                            Self::#variant_ident { #(#field_names, )* } => {
                                 #content
                             }
                         }

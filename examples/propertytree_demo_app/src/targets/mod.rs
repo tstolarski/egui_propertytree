@@ -1,11 +1,20 @@
 
 pub mod named_struct;
+pub mod struct_enum;
+pub mod tuple_enum;
+pub mod unit_enum;
+pub mod unit_struct;
 pub mod unnamed_struct;
+
 
 #[derive(PartialEq, Eq)]
 pub enum Target {
     NamedStruct,
     UnnamedStruct,
+    UnitStruct,
+    StructEnum,
+    TupleEnum,
+    UnitEnum,
     Json,
 }
 
@@ -26,8 +35,12 @@ impl Default for TargetSelector {
 impl TargetSelector {
     pub fn selector_ui(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            ui.selectable_value(&mut self.current_target, Target::NamedStruct, "Named struct");
-            ui.selectable_value(&mut self.current_target, Target::UnnamedStruct, "Unnamed struct");
+            ui.selectable_value(&mut self.current_target, Target::NamedStruct, "Struct with named fields");
+            ui.selectable_value(&mut self.current_target, Target::UnnamedStruct, "Struct with unnamed fields");
+            ui.selectable_value(&mut self.current_target, Target::UnitStruct, "Unit struct");
+            ui.selectable_value(&mut self.current_target, Target::StructEnum, "Enum with struct variants");
+            ui.selectable_value(&mut self.current_target, Target::TupleEnum, "Enum with tuple variants");
+            ui.selectable_value(&mut self.current_target, Target::UnitEnum, "Enum with unit variants");
             ui.selectable_value(&mut self.current_target, Target::Json, "JSON");
         });
     }
@@ -42,9 +55,25 @@ impl TargetSelector {
                 let mut string = include_str!("./unnamed_struct.rs");
                 ui.text_edit_multiline(&mut string);
             },
+            Target::UnitStruct => {
+                let mut string = include_str!("./unit_struct.rs");
+                ui.text_edit_multiline(&mut string);
+            },
+            Target::StructEnum => {
+                let mut string = include_str!("./struct_enum.rs");
+                ui.text_edit_multiline(&mut string);
+            },
+            Target::TupleEnum => {
+                let mut string = include_str!("./tuple_enum.rs");
+                ui.text_edit_multiline(&mut string);
+            },
+            Target::UnitEnum => {
+                let mut string = include_str!("./unit_enum.rs");
+                ui.text_edit_multiline(&mut string);
+            },
             Target::Json => {
                 ui.text_edit_multiline(&mut self.json_text);
-            }
+            },
         }
     }
 
@@ -61,6 +90,34 @@ impl TargetSelector {
                 ui.add(
                     egui_propertytree::PropertyTree::new(
                         &unnamed_struct::ExampleUnnamedStruct::default()
+                    )
+                );
+            },
+            Target::UnitStruct => {
+                ui.add(
+                    egui_propertytree::PropertyTree::new(
+                        &unit_struct::ExampleUnitStruct::default()
+                    )
+                );
+            },
+            Target::StructEnum => {
+                ui.add(
+                    egui_propertytree::PropertyTree::new(
+                        &struct_enum::ExampleStructEnum::default()
+                    )
+                );
+            },
+            Target::TupleEnum => {
+                ui.add(
+                    egui_propertytree::PropertyTree::new(
+                        &tuple_enum::ExampleTupleEnum::default()
+                    )
+                );
+            },
+            Target::UnitEnum => {
+                ui.add(
+                    egui_propertytree::PropertyTree::new(
+                        &unit_enum::ExampleUnitEnum::default()
                     )
                 );
             },
