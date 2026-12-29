@@ -3,13 +3,14 @@ extern crate proc_macro;
 
 use proc_macro2::TokenStream;
 use quote::{quote, quote_spanned};
-use syn::{DeriveInput, GenericParam, parse_macro_input, parse_quote};
+use syn::{Data, DeriveInput, Fields, GenericParam, Ident, Index, parse_macro_input, parse_quote, spanned::Spanned};
 
 #[proc_macro_derive(PropertyTree)]
 pub fn derive_property_tree(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
 
-    let name = input.ident;
+    let name_ident = input.ident;
+    let name_string = name_ident.to_string();
     let mut generics = input.generics;
 
     for parameter in &mut generics.params {
@@ -20,11 +21,203 @@ pub fn derive_property_tree(input: proc_macro::TokenStream) -> proc_macro::Token
 
     let (impl_stmt, generics, where_stmt) = generics.split_for_impl();
 
-    let implementation = quote! {
-        impl #impl_stmt ::egui_propertytree::PropertyTree for #name #generics #where_stmt {
+    let is_expandable = match &input.data {
+        Data::Struct(data) => {
+            !matches!(&data.fields, Fields::Unit)
+        },
+        Data::Enum(data) => {
+            data.variants.iter().any(|variant| {
+                !matches!(&variant.fields, Fields::Unit)
+            })
+        },
+        _ => false,
+    };
 
+    let expanded = struct_field_code(&name_string, &input.data, false);
+    let expanded_mut = struct_field_code(&name_string, &input.data, true);
+
+    let implementation = quote! {
+        impl #impl_stmt ::egui_propertytree::PropertyTree for #name_ident #generics #where_stmt {
+            fn type_name() -> ::std::borrow::Cow<'static, str> {
+                ::std::borrow::Cow::Borrowed(#name_string)
+            }
+
+            fn accessory_text(&self) -> ::std::borrow::Cow<'static, str> {
+                ::std::borrow::Cow::Borrowed(#name_string)
+            }
+
+            fn is_expandable(&self) -> bool {
+                #is_expandable
+            }
+
+            fn expanded_ui(&self, ui: &mut ::egui::Ui) -> ::egui::Response {
+                ui.vertical(|ui| {
+                    #expanded
+                }).response
+            }
+
+            fn expanded_ui_mut(&mut self, ui: &mut ::egui::Ui) -> ::egui::Response {
+                ui.vertical(|ui| {
+                    #expanded_mut
+                }).response
+            }
         }
     };
 
     proc_macro::TokenStream::from(implementation)
+}
+
+fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
+    match data {
+        Data::Struct(data) => {
+            match &data.fields {
+                Fields::Named(fields) => {
+                    fields.named.iter().map(|field| {
+                        let name_ident = &field.ident;
+                        let name_string = name_ident.as_ref().map(|ident| ident.to_string()).unwrap_or_else(|| "<unnamed>".to_string());
+                        
+                        if mutable {
+                            let field = quote_spanned!(field.span() => &mut self.#name_ident);
+                            quote! {
+                                ::egui_propertytree::PropertyTree::expanded_ui_mut(#field, ui);
+                            }
+                        } else {
+                            let field = quote_spanned!(field.span() => &self.#name_ident);
+                            quote!{
+                                ui.add(
+                                    ::egui_propertytree::widgets::field::PropertyTreeField::new(
+                                        #field,
+                                        #name_string,
+                                        false
+                                    )
+                                );
+                            }
+                        }
+                        
+                    }).collect()
+                },
+                Fields::Unnamed(fields) => {
+                    fields.unnamed.iter().enumerate().map(|(index, field)| {
+                        let name_string  = format!("{}", index);
+                        let index = Index::from(index);
+
+                        if mutable {
+                            let field = quote_spanned!(field.span() => &mut self.#index);
+                            quote! {
+                                ::egui_propertytree::PropertyTree::expanded_ui_mut(#field, ui);
+                            }
+                        } else {
+                            let field = quote_spanned!(field.span() => &self.#index);
+                            quote!{
+                                ui.add(
+                                    ::egui_propertytree::widgets::field::PropertyTreeField::new(
+                                        #field,
+                                        #name_string,
+                                        false
+                                    )
+                                );
+                            }
+                        }
+                        
+                    }).collect()
+                },
+                Fields::Unit => {
+                    quote! {
+                        ui.label("Unit struct");
+                    }
+                },
+            }
+        },
+        Data::Enum(data) => {
+            let branches: TokenStream = data.variants.iter().map(|variant| {
+                let variant_ident = &variant.ident;
+                let variant_string = variant_ident.to_string();
+
+                match &variant.fields {
+                    Fields::Named(fields) => {
+                        let field_names: Vec<Ident> = fields.named.iter().filter_map(|field| {
+                            field.ident.clone()
+                        }).collect();
+
+                        let content: TokenStream = field_names.iter().map(|field| {
+                            let name_string = field.to_string();
+
+                            if mutable {
+                                quote! {
+                                    ::egui_propertytree::PropertyTree::expanded_ui_mut(#field, ui);
+                                }
+                            } else {
+                                quote!{
+                                    ui.add(
+                                        ::egui_propertytree::widgets::field::PropertyTreeField::new(
+                                            #field,
+                                            #name_string,
+                                            false
+                                        )
+                                    );
+                                }
+                            }
+                        }).collect();
+
+                        quote! {
+                            Self::#variant_ident(#(#field_names, )*) => {
+                                #content
+                            }
+                        }
+                    },
+                    Fields::Unnamed(fields) => {
+                        let field_names: Vec<Ident> = fields.unnamed.iter().enumerate().map(|(index, field)| {
+                            let field_ident = Ident::new(
+                                &format!("__variant_field_{index}"),
+                                field.span(),
+                            );
+
+                            field_ident
+                        }).collect();
+
+                        let content: TokenStream = field_names.iter().enumerate().map(|(index, field)| {
+                            let name_string = format!("{}", index);
+
+                            if mutable {
+                                quote! {
+                                    ::egui_propertytree::PropertyTree::expanded_ui_mut(#field, ui);
+                                }
+                            } else {
+                                quote!{
+                                    ui.add(
+                                        ::egui_propertytree::widgets::field::PropertyTreeField::new(
+                                            #field,
+                                            #name_string,
+                                            false
+                                        )
+                                    );
+                                }
+                            }
+                        }).collect();
+
+                        quote! {
+                            Self::#variant_ident(#(#field_names, )*) => {
+                                #content
+                            }
+                        }
+                    },
+                    Fields::Unit => {
+                        quote! {
+                            Self::#variant_ident => {
+                                ui.label(#variant_string);
+                            }
+                        }
+                    },
+                }
+                
+            }).collect();
+
+            quote! {
+                match self {
+                    #branches
+                }
+            }
+        },
+        Data::Union(_data) => unimplemented!(),
+    }
 }

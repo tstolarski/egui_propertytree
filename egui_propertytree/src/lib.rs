@@ -1,7 +1,13 @@
 
 use std::borrow::Cow;
 
+pub use egui_propertytree_derive::PropertyTree;
+
+
 mod default_impls;
+pub mod widgets;
+
+pub use widgets::PropertyTreeWidget;
 
 
 pub trait PropertyTree {
@@ -28,23 +34,4 @@ pub trait PropertyTree {
 
     /// The UI this should show when expanded in read-write mode.
     fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response;
-}
-
-
-pub struct PropertyTreeWidget<'a, T: PropertyTree> {
-    target: &'a T,
-}
-
-impl <'a, T: PropertyTree> PropertyTreeWidget<'a, T> {
-    pub fn new(target: &'a T) -> Self {
-        Self {
-            target
-        }
-    }
-}
-
-impl<'a, T: PropertyTree> egui::Widget for PropertyTreeWidget<'a, T> {
-    fn ui(self, ui: &mut egui::Ui) -> egui::Response {
-        self.target.expanded_ui(ui)
-    }
 }
