@@ -107,10 +107,15 @@ jobs:
       with:
         target: wasm32-unknown-unknown
 
+    - uses: cargo-bins/cargo-binstall@main
+      with:
+        version: "1.31.0"
+        verify-attestation: "true"
+
     - name: Install trunk
       shell: bash
       run: |
-        cargo install --locked trunk
+        cargo binstall trunk
 
     - name: Build everything early
       shell: bash
