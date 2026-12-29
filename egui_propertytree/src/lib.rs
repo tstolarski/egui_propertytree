@@ -23,6 +23,28 @@ pub trait PropertyTree {
     /// Usually true for structs and struct enums, may be false for unit/scalar types.
     fn is_expandable(&self) -> bool;
 
-    /// The UI this should show when expanded.
-    fn expanded_ui(&self, ui: &mut egui::Ui);
+    /// The UI this should show when expanded in read-only mode.
+    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response;
+
+    /// The UI this should show when expanded in read-write mode.
+    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response;
+}
+
+
+pub struct PropertyTreeWidget<'a, T: PropertyTree> {
+    target: &'a T,
+}
+
+impl <'a, T: PropertyTree> PropertyTreeWidget<'a, T> {
+    pub fn new(target: &'a T) -> Self {
+        Self {
+            target
+        }
+    }
+}
+
+impl<'a, T: PropertyTree> egui::Widget for PropertyTreeWidget<'a, T> {
+    fn ui(self, ui: &mut egui::Ui) -> egui::Response {
+        self.target.expanded_ui(ui)
+    }
 }

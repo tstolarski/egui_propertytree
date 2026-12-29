@@ -9,6 +9,6 @@ This project is not endorsed by or directly associated with the upstream `egui` 
 
 # Compatibility table
 
-| `egui` | `egui_propertytree` |
+| `egui_propertytree` | `egui` |
 | --- | --- |
-| 0.36 | 0.1 |
+| 0.1 | 0.32 |

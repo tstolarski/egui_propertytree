@@ -6,4 +6,4 @@ edition = "2024"
 [dependencies]
 egui_propertytree_derive = { path = "../egui_propertytree_derive" }
 
-egui = "0.36.2"
+egui = "0.32"

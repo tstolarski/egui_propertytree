@@ -1,0 +1,12 @@
+[package]
+name = "propertytree_demo_app"
+version = "0.1.0"
+publish = false
+edition = "2024"
+
+[dependencies]
+egui_propertytree = { path = "../../egui_propertytree" }
+
+egui = "0.32"
+egui_extras = "0.32"
+eframe = { version = "0.32", features = [] }

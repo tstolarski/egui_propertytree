@@ -21,9 +21,14 @@ impl PropertyTree for str {
         true
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) {
+    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
         // todo: use better display for strings
-        ui.label(self);
+        ui.label(self)
+    }
+
+    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+        // todo: use better display for strings
+        ui.label(&*self)
     }
 }
 
@@ -44,9 +49,14 @@ impl PropertyTree for &str {
         true
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) {
+    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
         // todo: use better display for strings
-        ui.label(*self);
+        ui.label(*self)
+    }
+
+    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+        // todo: use better display for strings
+        ui.label(*self)
     }
 }
 
@@ -67,8 +77,13 @@ impl PropertyTree for String {
         true
     }
 
-    fn expanded_ui(&self, ui: &mut egui::Ui) {
+    fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
         // todo: use better display for strings
-        ui.label(self);
+        ui.label(self)
+    }
+
+    fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+        // todo: use better display for strings
+        ui.label(&*self)
     }
 }

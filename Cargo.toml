@@ -2,5 +2,7 @@
 members = [
     "egui_propertytree",
     "egui_propertytree_derive",
+
+    "examples/*",
 ]
 resolver = "3"

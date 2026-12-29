@@ -20,8 +20,12 @@ macro_rules! impl_propertytree_integer {
                 false
             }
 
-            fn expanded_ui(&self, ui: &mut egui::Ui){
-                ui.label(format!("{}", self));
+            fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+                ui.label(format!("{}", self))
+            }
+
+            fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+                ui.label(format!("{}", self))
             }
         }
         )+
@@ -47,8 +51,12 @@ macro_rules! impl_propertytree_float {
                 false
             }
 
-            fn expanded_ui(&self, ui: &mut egui::Ui){
-                ui.label(format!("{}", self));
+            fn expanded_ui(&self, ui: &mut egui::Ui) -> egui::Response {
+                ui.label(format!("{}", self))
+            }
+
+            fn expanded_ui_mut(&mut self, ui: &mut egui::Ui) -> egui::Response {
+                ui.label(format!("{}", self))
             }
         }
         )+
