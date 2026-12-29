@@ -50,14 +50,14 @@ pub fn derive_property_tree(input: proc_macro::TokenStream) -> proc_macro::Token
                 #is_expandable
             }
 
-            fn expanded_ui(&self, field_context: &::egui_propertytree::field::FieldContext, ui: &mut ::egui::Ui) -> ::egui::Response {
-                ui.vertical(|ui| {
+            fn expanded_ui(&self, __propertytree_derive_field_context: &::egui_propertytree::field::FieldContext, __propertytree_derive_egui_ui: &mut ::egui::Ui) -> ::egui::Response {
+                __propertytree_derive_egui_ui.vertical(|__propertytree_derive_egui_ui| {
                     #expanded
                 }).response
             }
 
-            fn expanded_ui_mut(&mut self, field_context: &::egui_propertytree::field::FieldContext, ui: &mut ::egui::Ui) -> ::egui::Response {
-                ui.vertical(|ui| {
+            fn expanded_ui_mut(&mut self, __propertytree_derive_field_context: &::egui_propertytree::field::FieldContext, __propertytree_derive_egui_ui: &mut ::egui::Ui) -> ::egui::Response {
+                __propertytree_derive_egui_ui.vertical(|__propertytree_derive_egui_ui| {
                     #expanded_mut
                 }).response
             }
@@ -84,10 +84,10 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                                     &::egui_propertytree::field::FieldContext {
                                         name: ::std::borrow::Cow::Borrowed(#name_string),
                                         kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
-                                        depth: field_context.depth.saturating_add(1),
-                                        settings: field_context.settings.clone(),
+                                        depth: __propertytree_derive_field_context.depth.saturating_add(1),
+                                        settings: __propertytree_derive_field_context.settings.clone(),
                                     },
-                                    ui
+                                    __propertytree_derive_egui_ui
                                 );
                             }
                         } else {
@@ -98,10 +98,10 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                                     &::egui_propertytree::field::FieldContext {
                                         name: ::std::borrow::Cow::Borrowed(#name_string),
                                         kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
-                                        depth: field_context.depth.saturating_add(1),
-                                        settings: field_context.settings.clone(),
+                                        depth: __propertytree_derive_field_context.depth.saturating_add(1),
+                                        settings: __propertytree_derive_field_context.settings.clone(),
                                     },
-                                    ui
+                                    __propertytree_derive_egui_ui
                                 );
                             }
                         }
@@ -121,10 +121,10 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                                     &::egui_propertytree::field::FieldContext {
                                         name: ::std::borrow::Cow::Borrowed(#name_string),
                                         kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
-                                        depth: field_context.depth.saturating_add(1),
-                                        settings: field_context.settings.clone(),
+                                        depth: __propertytree_derive_field_context.depth.saturating_add(1),
+                                        settings: __propertytree_derive_field_context.settings.clone(),
                                     },
-                                    ui
+                                    __propertytree_derive_egui_ui
                                 );
                             }
                         } else {
@@ -135,10 +135,10 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                                     &::egui_propertytree::field::FieldContext {
                                         name: ::std::borrow::Cow::Borrowed(#name_string),
                                         kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
-                                        depth: field_context.depth.saturating_add(1),
-                                        settings: field_context.settings.clone(),
+                                        depth: __propertytree_derive_field_context.depth.saturating_add(1),
+                                        settings: __propertytree_derive_field_context.settings.clone(),
                                     },
-                                    ui
+                                    __propertytree_derive_egui_ui
                                 );
                             }
                         }
@@ -147,7 +147,7 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                 },
                 Fields::Unit => {
                     quote! {
-                        ui.label(#name);
+                        __propertytree_derive_egui_ui.label(#name);
                     }
                 },
             }
@@ -173,10 +173,10 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                                         &::egui_propertytree::field::FieldContext {
                                             name: ::std::borrow::Cow::Borrowed(#name_string),
                                             kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
-                                            depth: field_context.depth.saturating_add(1),
-                                            settings: field_context.settings.clone(),
+                                            depth: __propertytree_derive_field_context.depth.saturating_add(1),
+                                            settings: __propertytree_derive_field_context.settings.clone(),
                                         },
-                                        ui
+                                        __propertytree_derive_egui_ui
                                     );
                                 }
                             } else {
@@ -186,10 +186,10 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                                         &::egui_propertytree::field::FieldContext {
                                             name: ::std::borrow::Cow::Borrowed(#name_string),
                                             kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
-                                            depth: field_context.depth.saturating_add(1),
-                                            settings: field_context.settings.clone(),
+                                            depth: __propertytree_derive_field_context.depth.saturating_add(1),
+                                            settings: __propertytree_derive_field_context.settings.clone(),
                                         },
-                                        ui
+                                        __propertytree_derive_egui_ui
                                     );
                                 }
                             }
@@ -221,10 +221,10 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                                         &::egui_propertytree::field::FieldContext {
                                             name: ::std::borrow::Cow::Borrowed(#name_string),
                                             kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
-                                            depth: field_context.depth.saturating_add(1),
-                                            settings: field_context.settings.clone(),
+                                            depth: __propertytree_derive_field_context.depth.saturating_add(1),
+                                            settings: __propertytree_derive_field_context.settings.clone(),
                                         },
-                                        ui
+                                        __propertytree_derive_egui_ui
                                     );
                                 }
                             } else {
@@ -234,10 +234,10 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                                         &::egui_propertytree::field::FieldContext {
                                             name: ::std::borrow::Cow::Borrowed(#name_string),
                                             kind: ::egui_propertytree::field::FieldKind::PublicGeneral,
-                                            depth: field_context.depth.saturating_add(1),
-                                            settings: field_context.settings.clone(),
+                                            depth: __propertytree_derive_field_context.depth.saturating_add(1),
+                                            settings: __propertytree_derive_field_context.settings.clone(),
                                         },
-                                        ui
+                                        __propertytree_derive_egui_ui
                                     );
                                 }
                             }
@@ -252,7 +252,7 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                     Fields::Unit => {
                         quote! {
                             Self::#variant_ident => {
-                                ui.label(#variant_string);
+                                __propertytree_derive_egui_ui.label(#variant_string);
                             }
                         }
                     },
