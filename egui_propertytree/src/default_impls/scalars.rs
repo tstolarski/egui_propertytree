@@ -5,6 +5,28 @@ use crate::PropertyDisplay;
 use crate::field::FieldContext;
 
 
+impl PropertyDisplay for bool {
+    fn type_name() -> Cow<'static, str> {
+        Cow::Borrowed("bool")
+    }
+
+    fn accessory_text(&self) -> Cow<'static, str> {
+        Cow::Borrowed(if *self { "true" } else { "false" })
+    }
+
+    fn is_expandable(&self) -> bool {
+        false
+    }
+
+    fn expanded_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
+        ui.label(if *self { "true" } else { "false" })
+    }
+
+    fn expanded_ui_mut(&mut self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
+        ui.label(if *self { "true" } else { "false" })
+    }
+}
+
 macro_rules! impl_propertytree_integer {
     ($($typename:ty),+) => {
         $(

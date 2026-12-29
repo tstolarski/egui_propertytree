@@ -1,4 +1,5 @@
 
+pub mod complex;
 pub mod named_struct;
 pub mod struct_enum;
 pub mod tuple_enum;
@@ -9,7 +10,10 @@ pub mod unnamed_struct;
 
 #[derive(PartialEq, Eq)]
 #[derive(Clone, Copy)]
+#[derive(Default)]
 pub enum Target {
+    #[default]
+    Complex,
     NamedStruct,
     UnnamedStruct,
     UnitStruct,
@@ -22,6 +26,7 @@ pub enum Target {
 impl Target {
     pub fn all() -> &'static [Target] {
         &[
+            Self::Complex,
             Self::NamedStruct,
             Self::UnnamedStruct,
             Self::UnitStruct,
@@ -34,6 +39,7 @@ impl Target {
 
     pub fn label(&self) -> &'static str {
         match self {
+            Self::Complex => "Complex",
             Self::NamedStruct => "Struct with named fields",
             Self::UnnamedStruct => "Struct with unnamed fields",
             Self::UnitStruct => "Unit struct",
@@ -60,7 +66,7 @@ pub struct TargetSelector {
 impl Default for TargetSelector {
     fn default() -> Self {
         Self {
-            current_target: Target::NamedStruct,
+            current_target: Target::default(),
             json_text: include_str!("./serde_json.jsonc").to_owned(),
         }
     }
@@ -79,6 +85,9 @@ impl TargetSelector {
 
     pub fn text_ui(&mut self, ui: &mut egui::Ui) {
         match self.current_target {
+            Target::Complex => {
+                display_code(ui, include_str!("./complex.rs"), "rs");
+            },
             Target::NamedStruct => {
                 display_code(ui, include_str!("./named_struct.rs"), "rs");
             },
@@ -105,6 +114,13 @@ impl TargetSelector {
 
     pub fn display_ui(&mut self, ui: &mut egui::Ui) {
         match self.current_target {
+            Target::Complex => {
+                ui.add(
+                    egui_propertytree::PropertyTree::new(
+                        &*complex::EXAMPLE_TOWN
+                    )
+                );
+            },
             Target::NamedStruct => {
                 ui.add(
                     egui_propertytree::PropertyTree::new(

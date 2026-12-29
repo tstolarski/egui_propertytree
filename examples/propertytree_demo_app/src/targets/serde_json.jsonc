@@ -31,6 +31,20 @@
     or provide special display methods for Rust types.
 */
 {
-    "a": 1,
-    "b": 2
+  "ok": true,
+  "page": 1,
+  "user": {
+    "id": "user:1798581724",
+    "name": "Ada",
+    "email": "ada@example.com",
+    "address": {
+      "city": "Dublin",
+      "country": "Ireland"
+    },
+    "tags": ["math", "computing"]
+  },
+  "items": [
+    { "productId": "P001", "productName": "Laptop", "price": 999.99 },
+    { "productId": "P002", "productName": "Smartphone", "price": 499.99 }
+  ]
 }

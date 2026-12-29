@@ -3,6 +3,8 @@
 mod iterables;
 #[cfg(feature = "default_impls_monads")]
 mod monads;
+#[cfg(feature = "default_impls_pointers")]
+mod pointers;
 #[cfg(feature = "default_impls_scalars")]
 mod scalars;
 #[cfg(feature = "default_impls_strings")]

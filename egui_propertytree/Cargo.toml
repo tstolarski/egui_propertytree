@@ -23,12 +23,14 @@ serde_json = ["serde", "dep:serde_json"]
 
 default_impls_iterables = []
 default_impls_monads = []
+default_impls_pointers = []
 default_impls_scalars = []
 default_impls_strings = []
 
 default_impls = [
     "default_impls_iterables",
     "default_impls_monads",
+    "default_impls_pointers",
     "default_impls_scalars",
     "default_impls_strings",
 ]
