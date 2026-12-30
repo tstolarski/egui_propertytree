@@ -2,6 +2,7 @@
 
 [[crates.io]](https://crates.io/egui_propertytree)
 [[docs.rs]](https://docs.rs/egui_propertytree)
+[[web demo]](https://tstolarski.github.io/egui_propertytree)
 
 > [!WARNING]
 > This crate is new, and the full extent of its design details have not been fully decided upon yet.
