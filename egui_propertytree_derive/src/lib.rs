@@ -277,17 +277,15 @@ fn struct_field_code(name: &str, data: &Data, mutable: bool) -> TokenStream {
                     },
                     Fields::Unnamed(fields) => {
                         let field_names: Vec<Ident> = fields.unnamed.iter().enumerate().map(|(index, field)| {
-                            let field_ident = Ident::new(
+                            Ident::new(
                                 &format!("__variant_field_{index}"),
                                 field.span(),
-                            );
-
-                            field_ident
+                            )
                         }).collect();
 
                         // If the tuple enum has only one field, just include its content directly.
                         let content: TokenStream = if field_names.len() == 1 {
-                            let field = field_names.get(0).unwrap();
+                            let field = field_names.first().unwrap();
 
                             if mutable {
                                 quote! {

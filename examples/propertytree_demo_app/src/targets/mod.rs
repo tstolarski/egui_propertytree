@@ -51,10 +51,7 @@ impl Target {
     }
 
     pub fn editable(&self) -> bool {
-        match self {
-            Self::Json => true,
-            _ => false,
-        }
+        matches!(self, Self::Json)
     }
 }
 
@@ -138,7 +135,7 @@ impl TargetSelector {
             Target::UnitStruct => {
                 ui.add(
                     egui_propertytree::PropertyTree::new(
-                        &unit_struct::ExampleUnitStruct::default()
+                        &unit_struct::ExampleUnitStruct
                     )
                 );
             },
