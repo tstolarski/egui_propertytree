@@ -22,13 +22,19 @@ impl PropertyDisplay for str {
     }
 
     fn expanded_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
-        // todo: use better display for strings
-        ui.label(self)
+        let mut nonmut_ref = self;
+        ui.add(
+            egui::TextEdit::multiline(&mut nonmut_ref)
+            .desired_width(f32::INFINITY)
+        )
     }
 
     fn expanded_ui_mut(&mut self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
-        // todo: use better display for strings
-        ui.label(&*self)
+        let mut nonmut_ref = &*self;
+        ui.add(
+            egui::TextEdit::multiline(&mut nonmut_ref)
+            .desired_width(f32::INFINITY)
+        )
     }
 }
 
@@ -50,13 +56,17 @@ impl PropertyDisplay for &str {
     }
 
     fn expanded_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
-        // todo: use better display for strings
-        ui.label(*self)
+        let mut nonmut_ref = *self;
+        ui.add(
+            egui::TextEdit::multiline(&mut nonmut_ref)
+        )
     }
 
     fn expanded_ui_mut(&mut self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
-        // todo: use better display for strings
-        ui.label(*self)
+        ui.add(
+            egui::TextEdit::multiline(self)
+            .desired_width(f32::INFINITY)
+        )
     }
 }
 
@@ -78,12 +88,16 @@ impl PropertyDisplay for String {
     }
 
     fn expanded_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
-        // todo: use better display for strings
-        ui.label(self)
+        ui.add(
+            egui::TextEdit::multiline(&mut self.as_str())
+            .desired_width(f32::INFINITY)
+        )
     }
 
     fn expanded_ui_mut(&mut self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
-        // todo: use better display for strings
-        ui.label(&*self)
+        ui.add(
+            egui::TextEdit::multiline(self)
+            .desired_width(f32::INFINITY)
+        )
     }
 }

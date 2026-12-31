@@ -32,8 +32,13 @@ impl<
 
     fn expanded_ui_mut(&mut self, context: &crate::field::FieldContext, ui: &mut egui::Ui) -> egui::Response {
         match self {
-            // this is pretty weird, unsure of how we'll handle it but we probably should
-            Cow::Borrowed(value) => value.expanded_ui(context, ui),
+            Cow::Borrowed(value) => {
+                if ui.button("Make owned").clicked() {
+                    self.to_mut().expanded_ui_mut(context, ui)
+                } else {
+                    value.expanded_ui(context, ui)
+                }
+            },
             Cow::Owned(value) => value.expanded_ui_mut(context, ui),
         }
     }

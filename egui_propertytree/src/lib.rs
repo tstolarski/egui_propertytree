@@ -52,6 +52,13 @@ pub trait PropertyDisplay {
         true
     }
 
+    /// Whether this field can be "expanded" when in mutable mode.
+    /// This is most useful for scalars, such as integers, where they may not be expandable normally
+    /// but can be expanded for the purpose of editing when using [`crate::PropertyTreeMut`].
+    fn is_expandable_mut(&self) -> bool { 
+        self.is_expandable()
+    }
+
     /// The UI this should show when expanded in read-only mode.
     fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response;
 
