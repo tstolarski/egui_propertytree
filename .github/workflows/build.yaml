@@ -162,7 +162,7 @@ jobs:
       - lint
       - build-demo-native
       - build-demo-web
-    permission:
+    permissions:
       id-token: write
     steps:
       - uses: actions/checkout@v7
