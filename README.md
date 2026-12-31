@@ -1,6 +1,6 @@
 # egui_propertytree
 
-[[crates.io]](https://crates.io/egui_propertytree)
+[[crates.io]](https://crates.io/crates/egui_propertytree)
 [[docs.rs]](https://docs.rs/egui_propertytree)
 [[web demo]](https://tstolarski.github.io/egui_propertytree)
 
