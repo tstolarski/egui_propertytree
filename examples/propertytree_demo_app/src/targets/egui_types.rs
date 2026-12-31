@@ -18,6 +18,10 @@ pub struct ExampleEguiTypes {
     pub rect: egui::Rect,
     pub align: egui::Align,
     pub align2: egui::Align2,
+    pub color32: egui::Color32,
+
+    // Example of how nested types can integrate accessory UI from their contained types
+    pub option_color32: Option<egui::Color32>,
 }
 
 impl Default for ExampleEguiTypes {
@@ -30,6 +34,9 @@ impl Default for ExampleEguiTypes {
             ),
             align: egui::Align::Min,
             align2: egui::Align2::RIGHT_CENTER,
+            color32: egui::Color32::RED,
+
+            option_color32: Some(egui::Color32::BLUE),
         }
     }
 }
