@@ -55,29 +55,66 @@ impl Target {
     }
 }
 
-pub struct TargetSelector {
-    pub current_target: Target,
+pub struct TargetStates {
+    pub mutable: bool,
+
+    pub complex: complex::Town,
+    pub named_struct: named_struct::ExampleNamedStruct,
+    pub unnamed_struct: unnamed_struct::ExampleUnnamedStruct,
+    pub unit_struct: unit_struct::ExampleUnitStruct,
+    pub struct_enum: struct_enum::ExampleStructEnum,
+    pub tuple_enum: tuple_enum::ExampleTupleEnum,
+    pub unit_enum: unit_enum::ExampleUnitEnum,
+
     pub json_text: String,
 }
 
-impl Default for TargetSelector {
+impl Default for TargetStates {
     fn default() -> Self {
         Self {
-            current_target: Target::default(),
+            mutable: false,
+
+            complex: complex::create(),
+            named_struct: named_struct::create(),
+            unnamed_struct: unnamed_struct::create(),
+            unit_struct: unit_struct::create(),
+            struct_enum: struct_enum::create(),
+            tuple_enum: tuple_enum::create(),
+            unit_enum: unit_enum::create(),
+
             json_text: include_str!("./serde_json.jsonc").to_owned(),
         }
     }
 }
 
+#[derive(Default)]
+pub struct TargetSelector {
+    pub current_target: Target,
+    pub states: TargetStates,
+}
+
+
 impl TargetSelector {
     pub fn selector_ui(&mut self, ui: &mut egui::Ui) {
-        egui::ComboBox::from_label("Demo")
+        ui.label("Demo: ");
+
+        egui::ComboBox::from_label("")
             .selected_text(self.current_target.label())
             .show_ui(ui, |ui| {
                 for value in Target::all() {
                     ui.selectable_value(&mut self.current_target, *value, value.label());
                 }
             });
+
+        ui.separator();
+
+        ui.checkbox(&mut self.states.mutable, "Mutable");
+
+        ui.separator();
+
+        if ui.button("Reset states").clicked() {
+            self.states = TargetStates::default();
+        }
     }
 
     pub fn text_ui(&mut self, ui: &mut egui::Ui) {
@@ -104,7 +141,7 @@ impl TargetSelector {
                 display_code(ui, include_str!("./unit_enum.rs"), "rs");
             },
             Target::Json => {
-                display_code_mut(ui, &mut self.json_text, "json");
+                display_code_mut(ui, &mut self.states.json_text, "json");
             },
         }
     }
@@ -112,56 +149,56 @@ impl TargetSelector {
     pub fn display_ui(&mut self, ui: &mut egui::Ui) {
         match self.current_target {
             Target::Complex => {
-                ui.add(
-                    egui_propertytree::PropertyTree::new(
-                        &*complex::EXAMPLE_TOWN
-                    )
-                );
+                if self.states.mutable {
+                    complex::display_mut(ui, &mut self.states.complex);
+                } else {
+                    complex::display(ui, &self.states.complex);
+                }
             },
             Target::NamedStruct => {
-                ui.add(
-                    egui_propertytree::PropertyTree::new(
-                        &named_struct::ExampleNamedStruct::default()
-                    )
-                );
+                if self.states.mutable {
+                    named_struct::display_mut(ui, &mut self.states.named_struct);
+                } else {
+                    named_struct::display(ui, &self.states.named_struct);
+                }
             },
             Target::UnnamedStruct => {
-                ui.add(
-                    egui_propertytree::PropertyTree::new(
-                        &unnamed_struct::ExampleUnnamedStruct::default()
-                    )
-                );
+                if self.states.mutable {
+                    unnamed_struct::display_mut(ui, &mut self.states.unnamed_struct);
+                } else {
+                    unnamed_struct::display(ui, &self.states.unnamed_struct);
+                }
             },
             Target::UnitStruct => {
-                ui.add(
-                    egui_propertytree::PropertyTree::new(
-                        &unit_struct::ExampleUnitStruct
-                    )
-                );
+                if self.states.mutable {
+                    unit_struct::display_mut(ui, &mut self.states.unit_struct);
+                } else {
+                    unit_struct::display(ui, &self.states.unit_struct);
+                }
             },
             Target::StructEnum => {
-                ui.add(
-                    egui_propertytree::PropertyTree::new(
-                        &struct_enum::ExampleStructEnum::default()
-                    )
-                );
+                if self.states.mutable {
+                    struct_enum::display_mut(ui, &mut self.states.struct_enum);
+                } else {
+                    struct_enum::display(ui, &self.states.struct_enum);
+                }
             },
             Target::TupleEnum => {
-                ui.add(
-                    egui_propertytree::PropertyTree::new(
-                        &tuple_enum::ExampleTupleEnum::default()
-                    )
-                );
+                if self.states.mutable {
+                    tuple_enum::display_mut(ui, &mut self.states.tuple_enum);
+                } else {
+                    tuple_enum::display(ui, &self.states.tuple_enum);
+                }
             },
             Target::UnitEnum => {
-                ui.add(
-                    egui_propertytree::PropertyTree::new(
-                        &unit_enum::ExampleUnitEnum::default()
-                    )
-                );
+                if self.states.mutable {
+                    unit_enum::display_mut(ui, &mut self.states.unit_enum);
+                } else {
+                    unit_enum::display(ui, &self.states.unit_enum);
+                }
             },
             Target::Json => {
-                match serde_json::from_reader::<_, serde_json::Value>(json_comments::StripComments::new(self.json_text.as_bytes())) {
+                match serde_json::from_reader::<_, serde_json::Value>(json_comments::StripComments::new(self.states.json_text.as_bytes())) {
                     Ok(value) => {
                         ui.add(
                             egui_propertytree::PropertyTree::new(

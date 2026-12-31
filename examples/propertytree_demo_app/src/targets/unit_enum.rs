@@ -19,3 +19,30 @@ pub enum ExampleUnitEnum {
     One,
     Two
 }
+
+
+// Constructor for demo purposes, PropertyTree can work with any reference.
+pub fn create() -> ExampleUnitEnum {
+    ExampleUnitEnum::default()
+}
+
+/// Example of how to display the property tree in your UI code
+/// 
+/// This function is actually used directly in this demo!
+pub fn display(ui: &mut egui::Ui, example: &ExampleUnitEnum) {
+    ui.add(
+        egui_propertytree::PropertyTree::new(
+            example
+        )
+    );
+}
+
+/// Example of using PropertyTreeMut to make an editable property tree.
+/// Enable "Mutable" at the top to show what this looks like.
+pub fn display_mut(ui: &mut egui::Ui, example: &mut ExampleUnitEnum) {
+    ui.add(
+        egui_propertytree::PropertyTreeMut::new(
+            example
+        )
+    );
+}
