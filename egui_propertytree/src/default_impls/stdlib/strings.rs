@@ -17,10 +17,6 @@ impl PropertyDisplay for str {
         })
     }
 
-    fn is_expandable(&self) -> bool {
-        true
-    }
-
     fn expanded_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         let mut nonmut_ref = self;
         ui.add(
@@ -51,10 +47,6 @@ impl PropertyDisplay for &str {
         })
     }
 
-    fn is_expandable(&self) -> bool {
-        true
-    }
-
     fn expanded_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         let mut nonmut_ref = *self;
         ui.add(
@@ -81,10 +73,6 @@ impl PropertyDisplay for String {
         } else {
             format!("{:?} {{{}}}", self, self.len())
         })
-    }
-
-    fn is_expandable(&self) -> bool {
-        true
     }
 
     fn expanded_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {

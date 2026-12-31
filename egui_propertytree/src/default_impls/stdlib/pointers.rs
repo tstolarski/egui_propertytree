@@ -19,10 +19,6 @@ impl<
         }
     }
 
-    fn is_expandable(&self) -> bool {
-        true
-    }
-
     fn expanded_ui(&self, context: &crate::field::FieldContext, ui: &mut egui::Ui) -> egui::Response {
         match self {
             Cow::Borrowed(value) => value.expanded_ui(context, ui),

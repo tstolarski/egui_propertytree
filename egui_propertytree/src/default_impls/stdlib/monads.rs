@@ -16,10 +16,6 @@ impl<T: PropertyDisplay> PropertyDisplay for Option<T> {
         }
     }
 
-    fn is_expandable(&self) -> bool {
-        self.is_some()
-    }
-
     fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         match self {
             Some(value) => {
@@ -49,10 +45,6 @@ impl <T: PropertyDisplay, E: std::error::Error> PropertyDisplay for Result<T, E>
             Ok(value) => Cow::Owned(format!("Ok({})", value.accessory_text())),
             Err(_) => Cow::Borrowed("Err")
         }
-    }
-
-    fn is_expandable(&self) -> bool {
-        true
     }
 
     fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
