@@ -107,7 +107,7 @@ pub trait PropertyDisplay {
     fn field_ui_mut(&mut self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         let id = ui.make_persistent_id(&*context.name);
 
-        if self.is_expandable() {
+        if self.is_expandable_mut() {
             egui::collapsing_header::CollapsingState::load_with_default_open(
                 ui.ctx(),
                 id,
