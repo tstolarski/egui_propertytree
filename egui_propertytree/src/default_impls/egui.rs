@@ -1,51 +1,13 @@
 use std::borrow::Cow;
 
-use crate::PropertyDisplay;
-use crate::field::{FieldContext, FieldKind};
+use crate::default_impls::{simple_field_impl, simple_field_impl_accessory, simple_field_impl_accessory_renamed, simple_field_unit_enum};
 
 
-impl PropertyDisplay for egui::Pos2 {
-    fn type_name() -> Cow<'static, str> {
-        Cow::Borrowed("Pos2")
-    }
+simple_field_impl_accessory!(egui::Pos2, "Pos2", x, y);
+simple_field_impl_accessory!(egui::Vec2, "Vec2", x, y);
 
-    fn accessory_text(&self) -> Cow<'static, str> {
-        Cow::Owned(format!("Pos2({}, {})", self.x, self.y))
-    }
+simple_field_impl!(egui::Rect, "Rect", min, max);
 
-    fn expanded_ui(&self, context: &crate::field::FieldContext, ui: &mut egui::Ui) -> egui::Response {
-        ui.vertical(|ui| {
-            self.x.field_ui(&FieldContext {
-                name: Cow::Borrowed("x"),
-                kind: FieldKind::PublicGeneral,
-                depth: context.depth.saturating_add(1),
-                settings: context.settings.clone(),
-            }, ui);
+simple_field_unit_enum!(egui::Align, "Align", Min, Center, Max);
 
-            self.y.field_ui(&FieldContext {
-                name: Cow::Borrowed("x"),
-                kind: FieldKind::PublicGeneral,
-                depth: context.depth.saturating_add(1),
-                settings: context.settings.clone(),
-            }, ui);
-        }).response
-    }
-
-    fn expanded_ui_mut(&mut self, context: &crate::field::FieldContext, ui: &mut egui::Ui) -> egui::Response {
-        ui.vertical(|ui| {
-            self.x.field_ui_mut(&FieldContext {
-                name: Cow::Borrowed("x"),
-                kind: FieldKind::PublicGeneral,
-                depth: context.depth.saturating_add(1),
-                settings: context.settings.clone(),
-            }, ui);
-
-            self.y.field_ui_mut(&FieldContext {
-                name: Cow::Borrowed("x"),
-                kind: FieldKind::PublicGeneral,
-                depth: context.depth.saturating_add(1),
-                settings: context.settings.clone(),
-            }, ui);
-        }).response
-    }
-}
+simple_field_impl_accessory_renamed!(egui::Align2, "Align2", [ 0[0] ] = ("horizontal", "{:?}"), [ 0[1] ] = ("vertical", "{:?}"));

@@ -1,5 +1,6 @@
 
 pub mod complex;
+pub mod egui_types;
 pub mod named_struct;
 pub mod struct_enum;
 pub mod tuple_enum;
@@ -20,6 +21,7 @@ pub enum Target {
     StructEnum,
     TupleEnum,
     UnitEnum,
+    EguiTypes,
     Json,
 }
 
@@ -33,6 +35,7 @@ impl Target {
             Self::StructEnum,
             Self::TupleEnum,
             Self::UnitEnum,
+            Self::EguiTypes,
             Self::Json,
         ]
     }
@@ -46,6 +49,7 @@ impl Target {
             Self::StructEnum => "Enum with struct variants",
             Self::TupleEnum => "Enum with tuple variants",
             Self::UnitEnum => "Enum with unit variants",
+            Self::EguiTypes => "egui types",
             Self::Json => "JSON (editable)",
         }
     }
@@ -65,6 +69,7 @@ pub struct TargetStates {
     pub struct_enum: struct_enum::ExampleStructEnum,
     pub tuple_enum: tuple_enum::ExampleTupleEnum,
     pub unit_enum: unit_enum::ExampleUnitEnum,
+    pub egui_types: egui_types::ExampleEguiTypes,
 
     pub json_text: String,
 }
@@ -81,6 +86,7 @@ impl Default for TargetStates {
             struct_enum: struct_enum::create(),
             tuple_enum: tuple_enum::create(),
             unit_enum: unit_enum::create(),
+            egui_types: egui_types::create(),
 
             json_text: include_str!("./serde_json.jsonc").to_owned(),
         }
@@ -140,6 +146,9 @@ impl TargetSelector {
             Target::UnitEnum => {
                 display_code(ui, include_str!("./unit_enum.rs"), "rs");
             },
+            Target::EguiTypes => {
+                display_code(ui, include_str!("./egui_types.rs"), "rs");
+            },
             Target::Json => {
                 display_code_mut(ui, &mut self.states.json_text, "json");
             },
@@ -195,6 +204,13 @@ impl TargetSelector {
                     unit_enum::display_mut(ui, &mut self.states.unit_enum);
                 } else {
                     unit_enum::display(ui, &self.states.unit_enum);
+                }
+            },
+            Target::EguiTypes => {
+                if self.states.mutable {
+                    egui_types::display_mut(ui, &mut self.states.egui_types);
+                } else {
+                    egui_types::display(ui, &self.states.egui_types);
                 }
             },
             Target::Json => {
