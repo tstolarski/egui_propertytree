@@ -3,7 +3,7 @@ use std::rc::Rc;
 
 use crate::PropertyDisplay;
 use crate::field::{FieldContext, FieldKind};
-use crate::settings::{DefaultPropertyTreeSettings, PropertyTreeSettings};
+use crate::settings::{PropertyTreeSettings, PropertyTreeSettingProvider};
 
 
 /// The property tree widget.
@@ -22,18 +22,18 @@ use crate::settings::{DefaultPropertyTreeSettings, PropertyTreeSettings};
 /// if you want that.
 pub struct PropertyTree<'target, 'settings, T: PropertyDisplay> {
     target: &'target T,
-    settings: Rc<dyn PropertyTreeSettings + 'settings>,
+    settings: Rc<dyn PropertyTreeSettingProvider + 'settings>,
 }
 
 impl <'target, 'settings, T: PropertyDisplay> PropertyTree<'target, 'settings, T> {
     pub fn new(target: &'target T) -> Self {
         Self {
             target,
-            settings: Rc::new(DefaultPropertyTreeSettings),
+            settings: Rc::new(PropertyTreeSettings::default()),
         }
     }
 
-    pub fn with_settings<S: PropertyTreeSettings + 'settings>(mut self, settings: S) -> Self {
+    pub fn with_settings<S: PropertyTreeSettingProvider + 'settings>(mut self, settings: S) -> Self {
         self.settings = Rc::new(settings);
         self
     }
@@ -66,18 +66,18 @@ impl<'target, 'settings, T: PropertyDisplay> egui::Widget for PropertyTree<'targ
 /// more precise details.
 pub struct PropertyTreeMut<'target, 'settings, T: PropertyDisplay> {
     target: &'target mut T,
-    settings: Rc<dyn PropertyTreeSettings + 'settings>,
+    settings: Rc<dyn PropertyTreeSettingProvider + 'settings>,
 }
 
 impl <'target, 'settings, T: PropertyDisplay> PropertyTreeMut<'target, 'settings, T> {
     pub fn new(target: &'target mut T) -> Self {
         Self {
             target,
-            settings: Rc::new(DefaultPropertyTreeSettings),
+            settings: Rc::new(PropertyTreeSettings::default()),
         }
     }
 
-    pub fn with_settings<S: PropertyTreeSettings + 'settings>(mut self, settings: S) -> Self {
+    pub fn with_settings<S: PropertyTreeSettingProvider + 'settings>(mut self, settings: S) -> Self {
         self.settings = Rc::new(settings);
         self
     }

@@ -1,8 +1,6 @@
 
 use std::borrow::Cow;
 
-use egui::RichText;
-
 pub use egui_propertytree_derive::PropertyDisplay;
 
 
@@ -42,8 +40,8 @@ pub trait PropertyDisplay {
     /// UI that appears after the field name in the property line.
     /// 
     /// If you don't need any kind of special UI, prefer overriding [`Self::accessory_text`].
-    fn accessory_ui(&self, _context: &FieldContext, ui: &mut egui::Ui) {
-        ui.label(RichText::new(self.accessory_text()).italics().weak());
+    fn accessory_ui(&self, context: &FieldContext, ui: &mut egui::Ui) {
+        context.settings.field_accessory_label(ui, &self.accessory_text());
     }
 
     /// Whether this field can be "expanded".
@@ -69,7 +67,7 @@ pub trait PropertyDisplay {
 
     /// The "header UI", aka how the field looks on the line where it is collapsed.
     fn header_ui(&self, context: &FieldContext, ui: &mut egui::Ui) {
-        ui.label(RichText::new(&*context.name).strong());
+        context.settings.field_identifier_label(ui, &context.name);
 
         self.accessory_ui(context, ui);
     }

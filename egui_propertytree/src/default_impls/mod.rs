@@ -6,16 +6,36 @@ mod egui;
 #[cfg(feature = "serde_json")]
 mod serde_json;
 
+/// Wraps text tightly around the accessory UI of a field.
+/// 
+/// Most often used for monadic types or single-unnamed-field wrapper structs.
+pub(crate) fn accessory_wrap_tightly<T: PropertyDisplay + ?Sized>(
+    context: &crate::FieldContext,
+    ui: &mut ::egui::Ui,
+    prefix: &str, value: &T, suffix: &str
+) -> ::egui::Response {
+    let spacing = ui.spacing().item_spacing;
+    ui.scope(|ui| {
+        ui.spacing_mut().item_spacing = ::egui::Vec2::ZERO;
+        context.settings.field_accessory_label(ui, prefix);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing = spacing;
+            value.accessory_ui(context, ui);
+        });
+        context.settings.field_accessory_label(ui, suffix);
+    }).response
+}
+
 /// Implements PropertyDisplay for some 'static and non-generic type similar to as if it were a Map.
 macro_rules! simple_field_impl {
     ($type_path:ty, $name:literal, $($field:ident),+) => {
         impl crate::PropertyDisplay for $type_path {
             fn type_name() -> std::borrow::Cow<'static, str> {
-                Cow::Borrowed(stringify!($name))
+                Cow::Borrowed($name)
             }
 
             fn accessory_text(&self) -> std::borrow::Cow<'static, str> {
-                Cow::Borrowed(stringify!($name))
+                Cow::Borrowed($name)
             }
 
             fn expanded_ui(&self, context: &crate::field::FieldContext, ui: &mut egui::Ui) -> egui::Response {
@@ -47,18 +67,18 @@ macro_rules! simple_field_impl {
     }
 }
 
-/// Same as [`simple_field_impl`], but includes the fields in the accessory and doesn't allow expanding except when mut.
+/// Same as [`simple_field_impl`], but includes the fields in the accessory.
 macro_rules! simple_field_impl_accessory {
     ($type_path:ty, $name:literal, $first_field:ident, $($field:ident),+) => {
         impl crate::PropertyDisplay for $type_path {
             fn type_name() -> std::borrow::Cow<'static, str> {
-                Cow::Borrowed(stringify!($name))
+                Cow::Borrowed($name)
             }
 
             fn accessory_text(&self) -> std::borrow::Cow<'static, str> {
                 Cow::Owned(format!(
                     concat!(
-                        stringify!($name),
+                        $name,
                         "(",
                         stringify!($first_field), "={}"
                         $(, ", ", stringify!($field), "={}")*,
@@ -66,14 +86,6 @@ macro_rules! simple_field_impl_accessory {
                     ),
                     self.$first_field, $(self.$field),+
                 ))
-            }
-
-            fn is_expandable(&self) -> bool {
-                false
-            }
-
-            fn is_expandable_mut(&self) -> bool {
-                true
             }
 
             fn expanded_ui(&self, context: &crate::field::FieldContext, ui: &mut egui::Ui) -> egui::Response {
@@ -138,13 +150,13 @@ macro_rules! simple_field_impl_accessory_renamed {
     ($type_path:ty, $name:literal, [$($first_field:tt)*] = ($first_field_name:literal, $first_field_format:literal), $([$($field:tt)*] = ($field_name:literal, $field_format:literal)),+) => {
         impl crate::PropertyDisplay for $type_path {
             fn type_name() -> std::borrow::Cow<'static, str> {
-                Cow::Borrowed(stringify!($name))
+                Cow::Borrowed($name)
             }
 
             fn accessory_text(&self) -> std::borrow::Cow<'static, str> {
                 Cow::Owned(format!(
                     concat!(
-                        stringify!($name),
+                        $name,
                         "(",
                         $first_field_name, "=", $first_field_format
                         $(, ", ", $field_name, "=", $field_format)*,
@@ -152,14 +164,6 @@ macro_rules! simple_field_impl_accessory_renamed {
                     ),
                     self.$($first_field)*, $(self.$($field)*),+
                 ))
-            }
-
-            fn is_expandable(&self) -> bool {
-                false
-            }
-
-            fn is_expandable_mut(&self) -> bool {
-                true
             }
 
             fn expanded_ui(&self, context: &crate::field::FieldContext, ui: &mut egui::Ui) -> egui::Response {
@@ -208,15 +212,23 @@ macro_rules! simple_field_unit_enum {
     ($type_path:ty, $name:literal, $($variant:ident),+) => {
         impl crate::PropertyDisplay for $type_path {
             fn type_name() -> std::borrow::Cow<'static, str> {
-                Cow::Borrowed(stringify!($name))
+                Cow::Borrowed($name)
             }
 
             fn accessory_text(&self) -> std::borrow::Cow<'static, str> {
                 match self {
                     $(
-                        Self::$variant => Cow::Borrowed(stringify!(concat!($name, "::", $variant))),
+                        Self::$variant => Cow::Borrowed(concat!($name, "::", stringify!($variant))),
                     )+
                 }
+            }
+
+            fn is_expandable(&self) -> bool {
+                false
+            }
+
+            fn is_expandable_mut(&self) -> bool {
+                true
             }
 
             fn expanded_ui(&self, _context: &crate::field::FieldContext, ui: &mut egui::Ui) -> egui::Response {
@@ -248,3 +260,5 @@ pub(crate) use simple_field_impl;
 pub(crate) use simple_field_impl_accessory;
 pub(crate) use simple_field_impl_accessory_renamed;
 pub(crate) use simple_field_unit_enum;
+
+use crate::PropertyDisplay;

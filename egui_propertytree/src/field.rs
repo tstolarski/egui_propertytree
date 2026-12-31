@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 use std::rc::Rc;
 
-use crate::settings::PropertyTreeSettings;
+use crate::settings::PropertyTreeSettingProvider;
 
 /// Kinds of fields in PropertyTree.
 /// 
@@ -26,5 +26,5 @@ pub struct FieldContext<'name, 'settings> {
     pub name: Cow<'name, str>,
     pub kind: FieldKind,
     pub depth: u32,
-    pub settings: Rc<dyn PropertyTreeSettings + 'settings>,
+    pub settings: Rc<dyn PropertyTreeSettingProvider + 'settings>,
 }

@@ -19,6 +19,17 @@ impl<
         }
     }
 
+    fn accessory_ui(&self, context: &crate::field::FieldContext, ui: &mut egui::Ui) {
+        match self {
+            Cow::Borrowed(value) => {
+                crate::default_impls::accessory_wrap_tightly(context, ui, "Borrowed(", *value, ")");
+            },
+            Cow::Owned(value) => {
+                crate::default_impls::accessory_wrap_tightly(context, ui, "Owned(", value, ")");
+            },
+        }
+    }
+
     fn expanded_ui(&self, context: &crate::field::FieldContext, ui: &mut egui::Ui) -> egui::Response {
         match self {
             Cow::Borrowed(value) => value.expanded_ui(context, ui),

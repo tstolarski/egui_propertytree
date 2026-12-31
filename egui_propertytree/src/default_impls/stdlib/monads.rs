@@ -16,6 +16,17 @@ impl<T: PropertyDisplay> PropertyDisplay for Option<T> {
         }
     }
 
+    fn accessory_ui(&self, context: &FieldContext, ui: &mut egui::Ui) {
+        match self {
+            Some(value) => {
+                crate::default_impls::accessory_wrap_tightly(context, ui, "Some(", value, ")");
+            },
+            None => {
+                ui.label("None");
+            },
+        }
+    }
+
     fn expanded_ui(&self, context: &FieldContext, ui: &mut egui::Ui) -> egui::Response {
         match self {
             Some(value) => {
@@ -44,6 +55,17 @@ impl <T: PropertyDisplay, E: std::error::Error> PropertyDisplay for Result<T, E>
         match self {
             Ok(value) => Cow::Owned(format!("Ok({})", value.accessory_text())),
             Err(_) => Cow::Borrowed("Err")
+        }
+    }
+
+    fn accessory_ui(&self, context: &FieldContext, ui: &mut egui::Ui) {
+        match self {
+            Ok(value) => {
+                crate::default_impls::accessory_wrap_tightly(context, ui, "Ok(", value, ")");
+            }
+            Err(_) => {
+                ui.label("Err");
+            }
         }
     }
 

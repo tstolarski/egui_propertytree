@@ -23,7 +23,7 @@ impl PropertyDisplay for egui::Color32 {
         Cow::Owned(format!("#{:02X}{:02X}{:02X}{:02X}", self.r(), self.g(), self.b(), self.a()))
     }
 
-    fn accessory_ui(&self, _context: &crate::field::FieldContext, ui: &mut egui::Ui) {
+    fn accessory_ui(&self, context: &crate::field::FieldContext, ui: &mut egui::Ui) {
         let font_id = egui::TextStyle::Body.resolve(ui.style());
         let font_size: f32 = font_id.size;
         let (rect, _response) = ui.allocate_exact_size(
@@ -32,12 +32,12 @@ impl PropertyDisplay for egui::Color32 {
         );
 
         ui.painter().rect_filled(rect, 2.0, *self);
-        ui.label(format!("#{:02X}{:02X}{:02X}{:02X}", self.r(), self.g(), self.b(), self.a()));
+        context.settings.field_accessory_label(ui, &format!("#{:02X}{:02X}{:02X}{:02X}", self.r(), self.g(), self.b(), self.a()));
     }
 
     fn expanded_ui(&self, _context: &crate::field::FieldContext, ui: &mut egui::Ui) -> egui::Response {
         let mut copy = *self;
-        ui.group(|ui| {
+        ui.scope(|ui| {
             ui.disable();
             ui.color_edit_button_srgba(&mut copy)
         }).inner
